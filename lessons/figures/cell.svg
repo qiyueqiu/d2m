@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 238" width="660" height="238" role="img" aria-labelledby="t d">
+<title id="t">运行一个代码单元</title><desc id="d">选择输入格，按 Shift 和 Enter，代码下面出现数字 7。</desc>
+<rect width="660" height="238" rx="16" fill="#f5f5ee"/>
+<rect x="32" y="67" width="8" height="136" rx="4" fill="#0a7067"/>
+<rect x="48" y="67" width="580" height="136" rx="8" fill="#fff" stroke="#cee0d9"/>
+<path d="M48 136H628" stroke="#cee0d9"/>
+<g font-family="sans-serif" font-size="21" fill="#134a44"><text x="48" y="42">① 选中输入格</text><text x="339" y="42">② 按 Shift + Enter</text><text x="362" y="178">③ 看这里的结果</text></g>
+<g font-family="monospace" font-size="26" fill="#1e3634"><text x="70" y="110" fill="#647875">[1]</text><text x="148" y="110">print(2 + 5)</text><text x="148" y="178">7</text></g>
+<path d="M340 170H193m10-8-10 8 10 8" stroke="#a0472e" fill="none" stroke-width="3"/>
+</svg>
