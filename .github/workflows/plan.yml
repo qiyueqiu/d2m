@@ -15,3 +15,5 @@ jobs:
           persist-credentials: false
       - name: 核对章节、先修、试读顺序与文档链接
         run: python3 tools/verify_plan.py
+      - name: 复算总量、展开路线并回归检查新增要求
+        run: python3 -m unittest tools.test_verify_plan -v

@@ -48,6 +48,7 @@ def catalog(source):
             chapters[key] = Chapter(title, int(size), requires)
             total += int(size)
         check(rows and total == int(budget), f"{name} 章内合计 {total} 与预算 {budget} 不符")
+    check(len({c.title for c in chapters.values()}) == len(chapters), "存在重复章名")
     return headings, chapters
 
 
@@ -61,6 +62,74 @@ def expand(chapters, targets):
             required.add(key)
             stack.extend(chapters[key].requires)
     return sorted(required)
+
+
+def learning_order(chapters, key, targets):
+    """每个目标就近补先修。章节编号本身是合法拓扑序，但未必是最佳教学顺序。"""
+    steps = list(targets)
+    if key in {"R11", "R12"}:
+        check("15.02" in steps, f"{key} 缺少纸笔游戏")
+        steps.insert(steps.index("15.02") + 1, "00.03")
+    elif key != "R13":
+        steps.insert(0, "00.03")
+    order = {}
+    for target in steps:
+        order.update(dict.fromkeys(expand(chapters, [target])))
+    return list(order)
+
+
+def check_routes(paths, chapters):
+    orders = {}
+    for key, targets in paths.items():
+        order = learning_order(chapters, key, targets)
+        orders[key] = order
+        seen = set()
+        for chapter in order:
+            check(chapter not in seen and seen.issuperset(chapters[chapter].requires),
+                  f"{key} 在 {chapter} 处重复或遗漏先修")
+            seen.add(chapter)
+        check(seen.issuperset(targets), f"{key} 缺少目标章")
+        if key in {"R00", "R01", "R02", "R03", "R04", "R05", "R13", "R14"}:
+            check(all(x[:2] not in {"09", "13", "14", "15"} for x in order),
+                  f"{key} 意外强制选修")
+    for key in ("R11", "R12"):
+        check(orders[key][:3] == ["00.01", "15.01", "15.02"], f"{key} 纸笔实践应先于编程")
+    check(set(orders["R11"]) == {"00.01", "00.02", "00.03", "15.01", "15.02"},
+          "R11 首轮引入了额外先修")
+    school = {f"00.{i:02}" for i in range(5, 10)} | {f"02.{i:02}" for i in range(1, 18)}
+    check(school.issubset(orders["R13"]) and
+          all(k in school or k == "00.01" or k.startswith("01.") for k in orders["R13"]),
+          "R13 初高中纸笔路线存在缺章或额外门槛")
+    coding = {f"00.{i:02}" for i in [1, 2, 3, 4, *range(10, 18)]}
+    check(set(orders["R14"]) == coding, "R14 零基础编程路线存在缺章或额外门槛")
+    return orders
+
+
+def check_maps(route_text, standards, chapters):
+    games = []
+    for line in route_text.splitlines():
+        if line.startswith("| 15."):
+            key, _, math, task = fields(line, 4)
+            transfer = task.split()[0]
+            check(math in chapters and transfer in chapters and
+                  not math.startswith("15.") and not transfer.startswith("15."),
+                  f"{key} 缺少数学回访或游戏外迁移")
+            games.append(key)
+    check(games == [k for k in chapters if k.startswith("15.")], "游戏回访表缺章、重复或错序")
+    symbols = []
+    for line in standards.splitlines():
+        if re.match(r"^\| S\d", line):
+            group, _, first, later = fields(line, 4)
+            bounds = re.fullmatch(r"S(\d{2})(?:–S(\d{2}))?", group)
+            check(bounds, f"符号组编号异常 {group}")
+            start, end = int(bounds[1]), int(bounds[2] or bounds[1])
+            check(start <= end, f"符号组范围倒置 {group}")
+            symbols.extend(range(start, end + 1))
+            check(all(x.startswith("01.") and x in chapters for x in first.split("、"))
+                  and all(x in chapters and not x.startswith("01.") for x in later.split("、")),
+                  f"{group} 缺少符号初读或后续使用章")
+    check(symbols == list(range(1, 25)), "符号类别应连续覆盖 S01–S24")
+    return len(games), len(symbols)
 
 
 def routes(source, chapters):
@@ -85,20 +154,22 @@ def routes(source, chapters):
 
 def pilot(source, chapters):
     """首批试读选取部分节，顺序可以跨篇，但不能超过各章预算。"""
-    seen = set()
+    ordered = []
     for line in source.splitlines():
         if not re.match(r"^\| \d+ \|", line):
             continue
         number, lesson, _, _, _ = fields(line, 5)
-        check(int(number) == len(seen) + 1, "试读顺序不连续")
+        check(int(number) == len(ordered) + 1, "试读顺序不连续")
         check(re.fullmatch(rf"{ID}\.\d{{2}}", lesson), f"试读节号错误 {lesson}")
         key, seq = lesson.rsplit(".", 1)
         check(key in chapters and 1 <= int(seq) <= chapters[key].size,
               f"试读节号超出目录 {lesson}")
-        check(lesson not in seen, f"试读节号重复 {lesson}")
-        seen.add(lesson)
-    check(len(seen) == 8, "首批试读任务应有 8 节")
-    return len(seen)
+        check(lesson not in ordered, f"试读节号重复 {lesson}")
+        ordered.append(lesson)
+    expected = ["00.01.01", "15.01.01", "15.02.01", "15.02.02",
+                "00.02.01", "00.02.02", "00.02.03", "00.02.04"]
+    check(ordered == expected, "首批八节须保持纸笔四节、编程四节的顺序")
+    return len(ordered)
 
 
 def check_documents(files, chapters):
@@ -114,9 +185,26 @@ def check_documents(files, chapters):
                 anchor = f'id="{unquote(url.fragment)}"'
                 check(files[target].count(anchor) == 1, f"{path.name} 锚点失效或重复 {link}")
             n += 1
-        for key in re.findall(rf"(?<!MIT )(?<![\d.]){ID}(?![\d.])", content):
+        for key, seq in re.findall(rf"(?<!MIT )(?<![\d.])({ID})(?:\.(\d{{2}}))?(?![\d.])", content):
             check(key in chapters, f"{path.name} 引用了未知章号 {key}")
+            if seq:
+                check(1 <= int(seq) <= chapters[key].size, f"{path.name} 节号越界 {key}.{seq}")
     return n
+
+
+def check_community(root, files):
+    github = root / ".github"
+    for name in ("reader.md", "lesson.md"):
+        template = github / "ISSUE_TEMPLATE" / name
+        check(template.is_file() and template.stat().st_size, f"缺少社区模板 {name}")
+        for doc in ("README.md", "CONTRIBUTING.md"):
+            check(f"/issues/new?template={name})" in files[root / doc], f"{doc} 缺少 {name} 入口")
+    check((github / "PULL_REQUEST_TEMPLATE.md").is_file(), "缺少 PR 模板")
+    license_text = (root / "LICENSE").read_text(encoding="utf8")
+    for label in ("CC-BY-NC-SA-4.0", "MIT"):
+        path = f"LICENSES/{label}.txt"
+        check(path in license_text and (root / path).is_file() and
+              path in files[root / "CONTRIBUTING.md"], f"许可文件或引用缺失 {label}")
 
 
 def main():
@@ -141,19 +229,19 @@ def main():
         actual = sum(c.size for k, c in chapters.items() if start <= k[:2] <= end)
         check(actual == int(amount), f"{start}–{end} 应为 {actual} 节")
     paths = routes(files[docs / "routes.md"], chapters)
-    for key, targets in paths.items():
-        ids = expand(chapters, targets)
-        if key in {"R00", "R01", "R02", "R03", "R04", "R05", "R13", "R14"}:
-            check(all(x[:2] not in {"09", "13", "14", "15"} for x in ids), f"{key} 意外强制选修")
+    orders = check_routes(paths, chapters)
+    games, symbols = check_maps(files[docs / "routes.md"], files[docs / "standards.md"], chapters)
+    check_community(ROOT, files)
     trials = pilot(files[docs / "writing.md"], chapters)
     links = check_documents(files, chapters)
     edges = sum(len(c.requires) for c in chapters.values())
     print(f"通过  {summary}，{edges} 条先修关系，{len(paths)} 组路线与主题，{trials} 项试读任务，{links} 个本地链接")
+    print(f"覆盖  {games} 个游戏章的回访与迁移，{symbols} 类符号，社区入口和许可文件")
     if args.route:
         targets = paths.get(args.route, [args.route])
         grouped = args.route in paths
-        order = expand(chapters, [*targets, "00.03"] if grouped else targets)
-        scope = "含实验起步与先修" if grouped else "含章级先修"
+        order = orders[args.route] if grouped else expand(chapters, targets)
+        scope = "含路线先修" if grouped else "含章级先修"
         print(f"{args.route}  {scope}，共 {len(order)} 章，"
               f"{sum(chapters[k].size for k in order)} 节。★ 表示目标章")
         for key in order:
