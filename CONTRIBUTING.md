@@ -21,6 +21,17 @@
 
 原创文字、题解和图表沿用 [CC BY-NC-SA 4.0](LICENSES/CC-BY-NC-SA-4.0.txt)，代码沿用 [MIT](LICENSES/MIT.txt)。提交前确认有权按相应许可贡献，保留作者和必要的第三方声明。记录外部资料的原始链接、许可和改动。只给出处并不代表获得素材再发布许可。禁止提交无权分发的书页、游戏资源、数据或他人解答。使用生成工具时说明范围，亲自核对公式、来源、运行结果和证明依赖。
 
+## 怎样复核试读稿
+
+按[本地准备](START.md)安装后，在仓库根目录、已激活的虚拟环境里运行下面的命令。也可以直接把 python 换成 .venv/bin/python 或 Windows 下的 .venv\Scripts\python.exe。
+
+```sh
+python tools/verify_lessons.py
+python tools/build_reader.py --check
+```
+
+Notebook 和 answers 里的解答是内容来源。修改代码后先审阅，再用 `python tools/verify_lessons.py --save` 更新保存的输出。随后运行 `python tools/build_reader.py` 同步 read.html，最后重复上面两项检查。阅读版由 tools/reader.html 和已保存的内容生成。请勿直接编辑生成文件。图示源文件在 lessons/figures。计划检查不会替代人工复核。
+
 ## 适合第一次贡献的小任务
 
 - 用自己的话复述[第一批第 2 节](docs/writing.md)需要的游戏规则，找出一个可能造成歧义的词。

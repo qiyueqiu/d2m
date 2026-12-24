@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动手学数学 · 两枚骰子与第一次数学实验</title>
+<style>
+*{box-sizing:border-box}
+:root{--teal:#135d54;--rule:#d2dcd5;--red:#ac4328;--cream:#faf9f4}
+body{margin:0;color:#20312d;background:var(--cream);font:17px/1.85 system-ui,"Noto Sans CJK SC",sans-serif;overflow-wrap:anywhere}
+article{scroll-margin-top:160px}
+main,footer,.top{max-width:800px;padding:0 24px;margin:auto}
+header{background:#133f39;color:white}
+.top,nav,.flex{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.top{padding-top:18px;padding-bottom:18px}
+.brand{font-weight:750;font-size:21px;letter-spacing:.03em}
+select,button,input{font:inherit;color:inherit;border:1px solid var(--rule);border-radius:6px;background:white}
+button,select{cursor:pointer;padding:.25em .75em}
+select{background:#fff;color:#153e39;max-width:65%;font-size:15px}
+:focus-visible{outline:3px solid #d5871f;outline-offset:2px}
+a,summary{color:var(--teal);text-underline-offset:.22em}
+article{padding:26px 0}
+article>p:first-child{font-size:14px;font-weight:650;letter-spacing:.04em;color:var(--red);margin-bottom:8px}
+h1,h2,h3{font-family:Georgia,"Noto Serif CJK SC",serif;line-height:1.45;color:#103932}
+h1{font-size:clamp(26px,4.6vw,38px);margin:5px 0 12px}
+h1+p{font-size:15px;color:#53665e;padding-bottom:20px;border-bottom:1px solid var(--rule)}
+h2{font-size:24px;margin:1.6em 0 .5em}h3{font-size:20px}
+img{display:block;width:100%;max-width:560px;margin:auto}
+details,.lab{padding:16px 20px;background:white;border:1px solid var(--rule);border-radius:12px;margin:24px 0}
+summary{cursor:pointer;font-weight:bold}
+.answer{background:#edf5ed}.scroll{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.6;background:#fff;margin:8px 0}
+td,th{border:1px solid var(--rule);padding:.5em;text-align:left}
+th{background:#e4eee9;white-space:nowrap}
+li+li{margin-top:6px}ol,ul{padding-left:1.5em}
+code{background:#e8eee6;border-radius:4px;padding:2px 4px;font-size:.92em}
+pre{font:16px/1.6 ui-monospace,monospace;padding:16px;overflow:auto;border:1px solid var(--rule);background:white;border-radius:9px}
+pre code{font-size:inherit;padding:0;background:none}
+.code{background:#173d38;color:white;margin-bottom:0}.out{margin-top:0;white-space:pre-wrap;word-break:break-word;color:var(--teal)}
+.code:before,.out:before{display:block;font:13px/1.6 system-ui;margin-bottom:7px;color:#abdfce;content:"Python · 在本地练习本运行"}
+.out:before{content:"保存的输出";color:var(--teal)}
+nav{border-top:1px solid var(--rule);padding-top:20px}
+nav a{font-weight:700}
+footer{font-size:13px;padding-bottom:32px;color:#52685f}
+.lab h3{margin:0}.lab p{font-size:15px;margin:8px 0}
+.lab table{max-width:430px;table-layout:fixed;margin:14px auto}
+.lab td,.lab th{text-align:center;padding:2px;height:42px}
+.lab input{display:block;width:100%;min-width:0;height:38px;text-align:center}
+.lab th{color:var(--teal)}
+td.hit{background:var(--teal);color:white;font-weight:bold}
+td.wrong input{background:#fce7df;border:2px dashed var(--red)}
+td.right input{background:#e4f1e9}
+.lab output{display:block;margin-top:10px;font-weight:650;color:var(--teal)}
+.lab button{color:var(--teal)}button:hover{background:#e8eee6}
+@media(max-width:560px){
+body{font-size:16px}.top{flex-wrap:wrap}select{max-width:100%;width:100%}
+main,footer,.top{padding-left:15px;padding-right:15px}
+article{padding:12px 0}details,.lab{padding:13px}
+h2{font-size:21px}pre{font-size:14px;padding:12px}
+td,th{font-size:14px;padding:.35em}
+.lab input{font-size:16px}.lab td,.lab th{padding:1px}
+}
+@media print{article[hidden]{display:block}article{break-before:page}header,nav,.lab,footer{display:none}}
+</style>
+<header><div class="top"><span class="brand">动手学数学</span><select aria-label="选择课程" id="toc"><!--menu--></select></div></header>
+<main><!--chapters--></main>
+<footer>《动手学数学》首批试读稿 · D2M contributors · <a href="https://github.com/qiyueqiu/d2m">项目及 Notebook</a> ·
+<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">教材 CC BY-NC-SA 4.0</a> ·
+<a href="https://github.com/qiyueqiu/d2m/blob/main/LICENSES/MIT.txt">代码 MIT</a>
+<br>页面可离线阅读。数字实验在浏览器内完成，刷新会清除填写记录。Python 程序请在电脑上打开练习本运行。</footer>
+<script>
+const toc = document.querySelector('#toc');
+function show(){
+  const id = location.hash.slice(1);
+  toc.value = [...toc.options].some(o => o.value === id) ? id : 's1';
+  document.querySelectorAll('article').forEach(a => a.hidden = a.id !== toc.value);
+  document.title = document.getElementById(toc.value).querySelector('h1').textContent + ' · 动手学数学';
+  scrollTo(0,0);
+}
+toc.onchange = () => location.hash = toc.value;
+window.addEventListener('hashchange',show);
+function grid(host,fill){
+  host.className='lab';
+  host.innerHTML = fill
+    ? '<h3>自己填一张表</h3><p>行是甲，列是乙。每格写一个和，随时可以核对。虚线框表示需要再想一想。</p>'
+    : '<h3>移动一条斜线</h3><p>先猜能选中几格，再换目标。行是甲，列是乙。带 ● 的格子满足目标。</p>';
+  const table=document.createElement('table'), cells=[];
+  table.setAttribute('aria-label',fill?'填写两数之和':'查看目标点数');
+  for(let a=0;a<=6;a++){
+    const row=table.insertRow();
+    for(let b=0;b<=6;b++){
+      if(!a||!b){
+        const th=document.createElement('th');
+        th.scope=a?'row':'col'; th.textContent=a||b||'＋'; row.append(th);
+        continue;
+      }
+      const td=row.insertCell(), value=a+b;
+      cells.push({td,value});
+      if(fill){
+        const input=document.createElement('input');
+        input.inputMode='numeric'; input.maxLength=2; input.autocomplete='off';
+        input.setAttribute('aria-label','甲 '+a+' 乙 '+b+' 的和');
+        input.oninput=()=>{td.className='';input.removeAttribute('aria-invalid');result.textContent='已修改，请重新核对。'};
+        td.append(input);
+      }
+    }
+  }
+  const bar=document.createElement('div'), result=document.createElement('output');
+  result.setAttribute('aria-live','polite');bar.className='flex';host.append(table,bar,result);
+  if(fill){
+    bar.innerHTML='<button>核对已填格</button><button>清空</button>';
+    bar.firstChild.onclick=()=>{
+      let correct=0,wrong=0;
+      for(const {td,value} of cells){
+        const input=td.firstChild, s=input.value.trim();
+        if(!s) continue;
+        const ok=s===String(value);
+        td.className=ok?'right':'wrong';
+        input.setAttribute('aria-invalid',String(!ok));
+        if(ok) correct++; else wrong++;
+      }
+      result.textContent='正确 '+correct+' 格，需修改 '+wrong+' 格，未填 '+(36-correct-wrong)+' 格。';
+    };
+    bar.lastChild.onclick=()=>{
+      for(const {td} of cells){td.firstChild.value='';td.firstChild.removeAttribute('aria-invalid');td.className=''}
+      result.textContent='已清空。';
+    };
+  }else{
+    bar.innerHTML='<button aria-label="目标减一">−1</button><strong></strong><button aria-label="目标加一">+1</button>';
+    function update(goal){
+      let count=0;
+      for(const {td,value} of cells){
+        const chosen=value===goal;
+        td.className=chosen?'hit':'';
+        td.textContent=chosen?'●':value;
+        if(chosen) count++;
+      }
+      bar.querySelector('strong').textContent='目标和 '+goal;
+      bar.firstChild.disabled=goal===2;bar.lastChild.disabled=goal===12;
+      bar.firstChild.onclick=()=>update(goal-1);
+      bar.lastChild.onclick=()=>update(goal+1);
+      result.textContent='和为 '+goal+' 的有 '+count+' 格，占 '+count+'/36。';
+    }
+    update(7);
+  }
+}
+grid(document.querySelector('#fill'),true);
+grid(document.querySelector('#target'),false);
+show();
+</script>
+</html>

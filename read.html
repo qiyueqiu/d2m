@@ -1,0 +1,985 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动手学数学 · 两枚骰子与第一次数学实验</title>
+<style>
+*{box-sizing:border-box}
+:root{--teal:#135d54;--rule:#d2dcd5;--red:#ac4328;--cream:#faf9f4}
+body{margin:0;color:#20312d;background:var(--cream);font:17px/1.85 system-ui,"Noto Sans CJK SC",sans-serif;overflow-wrap:anywhere}
+article{scroll-margin-top:160px}
+main,footer,.top{max-width:800px;padding:0 24px;margin:auto}
+header{background:#133f39;color:white}
+.top,nav,.flex{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.top{padding-top:18px;padding-bottom:18px}
+.brand{font-weight:750;font-size:21px;letter-spacing:.03em}
+select,button,input{font:inherit;color:inherit;border:1px solid var(--rule);border-radius:6px;background:white}
+button,select{cursor:pointer;padding:.25em .75em}
+select{background:#fff;color:#153e39;max-width:65%;font-size:15px}
+:focus-visible{outline:3px solid #d5871f;outline-offset:2px}
+a,summary{color:var(--teal);text-underline-offset:.22em}
+article{padding:26px 0}
+article>p:first-child{font-size:14px;font-weight:650;letter-spacing:.04em;color:var(--red);margin-bottom:8px}
+h1,h2,h3{font-family:Georgia,"Noto Serif CJK SC",serif;line-height:1.45;color:#103932}
+h1{font-size:clamp(26px,4.6vw,38px);margin:5px 0 12px}
+h1+p{font-size:15px;color:#53665e;padding-bottom:20px;border-bottom:1px solid var(--rule)}
+h2{font-size:24px;margin:1.6em 0 .5em}h3{font-size:20px}
+img{display:block;width:100%;max-width:560px;margin:auto}
+details,.lab{padding:16px 20px;background:white;border:1px solid var(--rule);border-radius:12px;margin:24px 0}
+summary{cursor:pointer;font-weight:bold}
+.answer{background:#edf5ed}.scroll{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.6;background:#fff;margin:8px 0}
+td,th{border:1px solid var(--rule);padding:.5em;text-align:left}
+th{background:#e4eee9;white-space:nowrap}
+li+li{margin-top:6px}ol,ul{padding-left:1.5em}
+code{background:#e8eee6;border-radius:4px;padding:2px 4px;font-size:.92em}
+pre{font:16px/1.6 ui-monospace,monospace;padding:16px;overflow:auto;border:1px solid var(--rule);background:white;border-radius:9px}
+pre code{font-size:inherit;padding:0;background:none}
+.code{background:#173d38;color:white;margin-bottom:0}.out{margin-top:0;white-space:pre-wrap;word-break:break-word;color:var(--teal)}
+.code:before,.out:before{display:block;font:13px/1.6 system-ui;margin-bottom:7px;color:#abdfce;content:"Python · 在本地练习本运行"}
+.out:before{content:"保存的输出";color:var(--teal)}
+nav{border-top:1px solid var(--rule);padding-top:20px}
+nav a{font-weight:700}
+footer{font-size:13px;padding-bottom:32px;color:#52685f}
+.lab h3{margin:0}.lab p{font-size:15px;margin:8px 0}
+.lab table{max-width:430px;table-layout:fixed;margin:14px auto}
+.lab td,.lab th{text-align:center;padding:2px;height:42px}
+.lab input{display:block;width:100%;min-width:0;height:38px;text-align:center}
+.lab th{color:var(--teal)}
+td.hit{background:var(--teal);color:white;font-weight:bold}
+td.wrong input{background:#fce7df;border:2px dashed var(--red)}
+td.right input{background:#e4f1e9}
+.lab output{display:block;margin-top:10px;font-weight:650;color:var(--teal)}
+.lab button{color:var(--teal)}button:hover{background:#e8eee6}
+@media(max-width:560px){
+body{font-size:16px}.top{flex-wrap:wrap}select{max-width:100%;width:100%}
+main,footer,.top{padding-left:15px;padding-right:15px}
+article{padding:12px 0}details,.lab{padding:13px}
+h2{font-size:21px}pre{font-size:14px;padding:12px}
+td,th{font-size:14px;padding:.35em}
+.lab input{font-size:16px}.lab td,.lab th{padding:1px}
+}
+@media print{article[hidden]{display:block}article{break-before:page}header,nav,.lab,footer{display:none}}
+</style>
+<header><div class="top"><span class="brand">动手学数学</span><select aria-label="选择课程" id="toc"><option value="s1">01　先猜一猜，7 和 8 哪个更常见？</option>
+<option value="s2">02　一红一蓝，怎样把规则说完整？</option>
+<option value="s3">03　怎样知道一张表既没漏，也没重？</option>
+<option value="s4">04　为什么中间的点数和更常见？</option>
+<option value="s5">05　第一次打开 Notebook</option>
+<option value="s6">06　让计算机核对一张表</option>
+<option value="s7">07　改了数字，为什么答案没变？</option>
+<option value="s8">08　换到订单问题，还能解释总量吗？</option>
+<option value="start">电脑上的运行准备</option></select></div></header>
+<main><article id="s1">
+<p>第 1 节　·　00.01.01　·　纸笔实验</p>
+<h1>先猜一猜，7 和 8 哪个更常见？</h1>
+<p>会数数和加法即可　·　无需编程或游戏经验　·　无需证明软件</p>
+
+<p>桌上有两枚骰子。你和朋友各选一个数，一个人选 7，另一个人选 8。每次把两枚骰子的点数加起来，和等于谁选的数，谁就得一分。其他情况都不得分。</p>
+<p><strong>你想先选哪个数？</strong> 先把答案和猜测的理由留在纸上。</p>
+
+<details open>
+<summary>题设 0 · 第一次接触这个场景？熟悉时可以收起</summary>
+<p>一枚普通骰子像小方块，六个面分别有 1 到 6 个点。掷一次，等它停稳，读最上面的点数。我们把两枚骰子分别叫作甲和乙，图里甲是红色，乙是蓝色。</p>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NjAgMTgwIiB3aWR0aD0iNTYwIiBoZWlnaHQ9IjE4MCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9InQgZCI+Cjx0aXRsZSBpZD0idCI+5LiA6L2u5b6X5YiGPC90aXRsZT4KPGRlc2MgaWQ9ImQiPuW3puS+p+eUsuacieS4pOeCue+8jOWPs+S+p+S5meacieS6lOeCue+8jOS4pOS4quaVsOeahOWSjOS4uuS4g+OAgjwvZGVzYz4KPHJlY3Qgd2lkdGg9IjU2MCIgaGVpZ2h0PSIxODAiIHJ4PSIxNSIgZmlsbD0iI2Y3ZjZlZiIvPgo8ZyBmaWxsPSIjZmZmIiBzdHJva2Utd2lkdGg9IjMiPgo8cmVjdCB4PSI0MCIgeT0iMjQiIHdpZHRoPSIxMDQiIGhlaWdodD0iMTA0IiByeD0iMTgiIHN0cm9rZT0iI2I2M2QyOSIvPgo8cmVjdCB4PSIyMzAiIHk9IjI0IiB3aWR0aD0iMTA0IiBoZWlnaHQ9IjEwNCIgcng9IjE4IiBzdHJva2U9IiMyMjUzOTciLz4KPC9nPgo8ZyBmaWxsPSIjYjYzZDI5Ij48Y2lyY2xlIGN4PSI3MCIgY3k9IjU0IiByPSIxMCIvPjxjaXJjbGUgY3g9IjExNCIgY3k9Ijk4IiByPSIxMCIvPjwvZz4KPGcgZmlsbD0iIzIyNTM5NyI+PGNpcmNsZSBjeD0iMjU2IiBjeT0iNTAiIHI9IjkiLz48Y2lyY2xlIGN4PSIzMDgiIGN5PSIxMDIiIHI9IjkiLz48Y2lyY2xlIGN4PSIyNTYiIGN5PSIxMDIiIHI9IjkiLz48Y2lyY2xlIGN4PSIzMDgiIGN5PSI1MCIgcj0iOSIvPjxjaXJjbGUgY3g9IjI4MiIgY3k9Ijc2IiByPSI5Ii8+PC9nPgo8ZyBzdHJva2U9IiMyMTNiMzkiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48cGF0aCBkPSJNMTY5IDc2aDM2bS0xOC0xOHYzNm0xNzItMjZoMzRtLTM0IDE2aDM0Ii8+PC9nPgo8Y2lyY2xlIGN4PSI0NzMiIGN5PSI3NiIgcj0iNTIiIGZpbGw9IiMxNTVmNTUiLz4KPGcgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjx0ZXh0IGZvbnQtc2l6ZT0iNjAiIHg9IjQ3MyIgeT0iOTYiIGZpbGw9IndoaXRlIj43PC90ZXh0Pgo8ZyBmb250LXNpemU9IjIwIiBmaWxsPSIjMjEzYjM5Ij48dGV4dCB4PSI5MiIgeT0iMTU4Ij7nlLIgwrcgMjwvdGV4dD48dGV4dCB4PSIyODIiIHk9IjE1OCI+5LmZIMK3IDU8L3RleHQ+PHRleHQgeD0iNDczIiB5PSIxNTgiPuWSjCDCtyA3PC90ZXh0PjwvZz48L2c+PC9zdmc+Cg==" alt="甲朝上的面有两个点，乙有五个点。两个点加五个点共七个点" /></p>
+<p>这一次甲是 2，乙是 5。两个点数相加，得到的数叫作<strong>点数和</strong>。这轮选 7 的人得一分。你也可以只在纸上写数字，不需要真的有骰子。</p>
+</details>
+<h2>先说清我们在比什么</h2>
+<p>每轮甲和乙各掷一次。两枚都是<strong>公平</strong>的，每个面朝上的机会一样大。两枚骰子<strong>独立</strong>，知道甲的点数，不改变乙各个点数出现的机会。各轮也彼此独立。这里比较的是<strong>一轮中谁得分的机会大</strong>。</p>
+<p>读作“二加五等于七”的 <code>2 + 5 = 7</code> 只告诉我们这一次的结果。问“7 更常见吗”，要考虑所有可能发生的结果。</p>
+<h2>一分钟预测卡</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>我现在的想法</th>
+<th>写在纸上</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>我选</td>
+<td>7、8、一样大，或还不确定</td>
+</tr>
+<tr>
+<td>能让 7 得分的一轮</td>
+<td>甲 ___，乙 ___</td>
+</tr>
+<tr>
+<td>能让 8 得分的一轮</td>
+<td>甲 ___，乙 ___</td>
+</tr>
+<tr>
+<td>我为什么这样选</td>
+<td>___</td>
+</tr>
+<tr>
+<td>什么证据会让我改主意</td>
+<td>___</td>
+</tr>
+</tbody>
+</table></div>
+<p>想不出组合时，先写下甲是 3，再问乙需要几点。若你给乙填了 7 点，检查一下骰子上有这个面吗？</p>
+
+<h2>两个都能出现，是否一样常见？</h2>
+<p>先试一个更小的问题。一只袋子里有三张大小相同的纸片，分别写着 <strong>甲、甲、乙</strong>。洗匀后随机抽出一张，每张纸片被抽到的机会相同。</p>
+<p>你可能读到两个不同的字。写着甲的纸片却有两张。把两个字各写一次，会丢掉一张纸片。</p>
+<p>这里有两个层次。手指拿到的是<strong>哪张纸片</strong>，眼睛看到的是<strong>哪个字</strong>。回到骰子，桌上是<strong>两枚各自的点数</strong>，计分板只留下<strong>一个和</strong>。计分板把哪些细节擦掉了？</p>
+<p>再看一份假想记录。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>轮次</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>点数和</td>
+<td>8</td>
+<td>5</td>
+<td>8</td>
+<td>7</td>
+<td>4</td>
+</tr>
+</tbody>
+</table></div>
+<p>8 在这五轮里领先。五轮只记下了已经发生的事。下一轮重新掷，骰子没有“补偿”之前落后者的义务。试着写一份 7 领先的五轮记录，两份记录是否都符合规则？</p>
+
+<h2>离开这一节前</h2>
+<ol>
+<li>小林说“能得到 7，也能得到 8，所以两者机会相同”。用纸片解释这句话跳过了哪一步。</li>
+<li><strong>独立迁移</strong>　公交站旁有一块屏幕，每次从四条等可能的消息中随机显示一条。前三条写着不同的到站时间，最后一条写着“暂无信息”。小夏说“有时间、没时间，各一半”。你认同吗？给出理由。</li>
+</ol>
+<p>把预测卡收好。第 4 节再打开，看看你想保留或修改哪一句。</p>
+
+<details class="answer"><summary>完成后，核对本节解答</summary><h2>预测卡</h2>
+<p>预测本身不计对错。能写出一轮甲 3 乙 4 和另一轮甲 3 乙 5，就说明两个目标都能出现。若想比较机会，还需弄清每个目标背后有多少个等可能结果。完整比较留给第 4 节。</p>
+<p>五轮中 8 出现两次、7 出现一次。另一组可以是 7、5、7、8、4。每个和都能由合法的两个点数得到。短记录可以相反，不足以确定一轮中的机会大小。</p>
+<h2>离开题</h2>
+<ol>
+<li>两个字都可能抽到，甲却对应两张等可能的纸片，乙只有一张。“可以发生”无法确定“多常发生”。</li>
+<li>四条消息里三条报时间，一条不报。报时间的机会是四份中的三份。若抽取规则改为先在两类中等机会选一类再选消息，答案才会变成各一半。</li>
+</ol>
+</details>
+<nav><span></span><a href="#s2">下一节 →</a></nav></article>
+<article id="s2">
+<p>第 2 节　·　15.01.01　·　纸笔实验</p>
+<h1>一红一蓝，怎样把规则说完整？</h1>
+<p>会数数和加法即可　·　无需编程或游戏经验　·　无需证明软件</p>
+
+<p>两位记录员同时盯着桌面。一个写下“3”，另一个写下“甲 1，乙 2”。如果想把这一轮重新摆出来，你会借哪本记录？</p>
+
+<details open>
+<summary>题设 0 · 第一次接触这个场景？熟悉时可以收起</summary>
+<p>甲和乙各有六个面，分别写着 1 到 6。两枚一起掷，看朝上的数字。先读甲再读乙。红、蓝是辨认两枚骰子的标记，用纸写上甲、乙也行。例如，甲 1 乙 2 使选 3 的人得分。</p>
+</details>
+<h2>共同题设</h2>
+<p>两枚公平六面骰子独立地各掷一次。每轮记录甲、乙各自的点数和它们的和。目标是比较得到 7 与 8 的机会。</p>
+<p>把“甲 1，乙 2”缩写成 <strong>(1, 2)</strong>。括号收起两项记录，逗号隔开位置。<strong>第一格总是甲，第二格总是乙</strong>。这种位置有含义的记录叫作<strong>有序对</strong>。它描述的是身份，与哪枚骰子先落地无关。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>桌面</th>
+<th>记录</th>
+<th>计分板</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>甲 1，乙 2</td>
+<td>(1, 2)</td>
+<td>3</td>
+</tr>
+<tr>
+<td>甲 2，乙 1</td>
+<td>(2, 1)</td>
+<td>3</td>
+</tr>
+<tr>
+<td>甲 2，乙 2</td>
+<td>(2, 2)</td>
+<td>4</td>
+</tr>
+</tbody>
+</table></div>
+<p>用两张纸片摆出第一行。交换两个点数，计分板没动，记录却变了。再试第三行。这里交换前后都是 (2, 2)，不能把它多算一次。</p>
+
+<h2>一次只能看一行</h2>
+<p>画六张写有 1 到 6 的小纸片。假定甲已经停在 2，把每一张当作乙的结果，依次配到甲旁边。逐个念出记录。</p>
+<ul>
+<li>甲是 2 时，乙还有几种选择？</li>
+<li>如果甲换成 5，应当换一套乙的纸片吗？</li>
+<li>甲有六种可能，每种都能配上六种乙。把六个 6 加起来，也可以写作 <strong>6 × 6</strong>。符号 × 读作“乘”。</li>
+</ul>
+<p>为什么这些记录能一票算一票？甲的六种结果机会相同。在每一种甲的结果下，乙的六种结果仍然机会相同。所以先分成六份，再把每份平分成六小份，得到 36 个一样大的机会。</p>
+
+<h2>改动一条规则</h2>
+<p>把两枚骰子换成两块屏幕。甲屏随机显示 1 到 6，每个数字的机会相同。乙屏始终复制甲屏。</p>
+<p>乙单独看仍然公平。可当甲显示 2 时，乙一定显示 2。试着写出能看到的全部记录，看看 (2, 5) 还能不能出现。这里失去的是<strong>独立性</strong>。第 3 节会把这个反例画在表格里。</p>
+<h2>离开这一节前</h2>
+<ol>
+<li>只知道总和是 3，可以重摆出几种不同桌面？总和是 2 呢？</li>
+<li><strong>独立迁移</strong>　一间工作室有白、灰、黑三种杯身，杯盖也有这三种颜色。每种组合都能生产。仓库只记录“用了白色和灰色”。这条记录足够按原样补货吗？需要怎样修改？</li>
+</ol>
+
+<details class="answer"><summary>完成后，核对本节解答</summary><h2>六份再平分</h2>
+<p>甲固定为 2，记录从 (2, 1) 到 (2, 6)，共六种。换成甲 5 仍有六种。六行各六种得到 36 种。复制屏规则只留下 (1, 1)、(2, 2)、(3, 3)、(4, 4)、(5, 5)、(6, 6)。其中没有 (2, 5)。</p>
+<h2>离开题</h2>
+<ol>
+<li>和为 3 时有 (1, 2)、(2, 1)。和为 2 时只有 (1, 1)。交换两个相同的数不会产生新记录。</li>
+<li>白身灰盖与灰身白盖会被写成同一条。可固定顺序为“杯身、杯盖”，或直接给两列加名称。若把部件当作相同，就无法还原原订单。</li>
+</ol>
+</details>
+<nav><a href="#s1">← 上一节</a><a href="#s3">下一节 →</a></nav></article>
+<article id="s3">
+<p>第 3 节　·　15.02.01　·　纸笔实验</p>
+<h1>怎样知道一张表既没漏，也没重？</h1>
+<p>会数数和加法即可　·　无需编程或游戏经验　·　新记号 (甲, 乙)　·　无需证明软件</p>
+
+<p>有人交给你一张写满 36 个数字的纸，说已经记下了两枚骰子的所有结果。你数过了，确实是 36 个。这样就能放心吗？</p>
+
+<details open>
+<summary>题设 0 · 第一次接触这个场景？熟悉时可以收起</summary>
+<p>骰子甲和乙各有 1 到 6 六种点数。各看一次朝上的数字。写 (2, 5) 表示甲是 2、乙是 5，计分时得到 7。也可把它看成两张编号卡各选一个数。</p>
+</details>
+<h2>共同题设与读图方法</h2>
+<p>两枚公平六面骰子独立各掷一次。我们要给每个有序对安排一个位置。<strong>行</strong>横着读，左侧的数字给甲。<strong>列</strong>竖着读，上方的数字给乙。格子的位置记住两枚骰子，格子里填它们的和。</p>
+<p>先找第 2 行、第 5 列。沿左边的 2 向右，沿上面的 5 向下。两条线交会处写 7。换成第 5 行、第 2 列，也是 7，位置变了。</p>
+<h2>在纸上继续这张表</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>甲 ↓　乙 →</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+<td>·</td>
+<td>·</td>
+<td>·</td>
+<td>·</td>
+</tr>
+<tr>
+<td>2</td>
+<td>·</td>
+<td>·</td>
+<td>·</td>
+<td>·</td>
+<td>7</td>
+<td>·</td>
+</tr>
+<tr>
+<td>3</td>
+<td>·</td>
+<td>·</td>
+<td>·</td>
+<td>·</td>
+<td>·</td>
+<td>·</td>
+</tr>
+<tr>
+<td>4</td>
+<td>·</td>
+<td>·</td>
+<td>·</td>
+<td>·</td>
+<td>·</td>
+<td>·</td>
+</tr>
+<tr>
+<td>5</td>
+<td>·</td>
+<td>7</td>
+<td>·</td>
+<td>·</td>
+<td>·</td>
+<td>·</td>
+</tr>
+<tr>
+<td>6</td>
+<td>·</td>
+<td>·</td>
+<td>·</td>
+<td>·</td>
+<td>·</td>
+<td>·</td>
+</tr>
+</tbody>
+</table></div>
+<p>点号只是空位。先补第一行和第一列，再完成剩下的格子。每填一行，指出一个你预期下一行会出现的数，说明位置。也可在离线阅读版逐格填入。</p>
+
+<div id="fill"></div>
+<h2>一张能自己检查的表</h2>
+<p>向右走一格，甲不变，乙增加 1，所以和也增加 1。向下走一格，乙不变，甲增加 1，和同样增加 1。沿右上方向走一格，甲减 1，乙加 1，和保持不变。</p>
+<p>试着检查这条据说来自“甲为 4”的记录。</p>
+<pre><code class="language-text">乙     1  2  3  4  5   6
+和     5  6  7  7  9  10
+</code></pre>
+<p>有六个数，仍有一处错误。找到它，写出应当放在那个位置的有序对与和。</p>
+<p><strong>完整性的理由。</strong> 给定任意合法记录 (甲, 乙)，甲只对应一行，乙只对应一列，两者只交于一格。反过来，任一格也只能读出一条合法记录。因此每条记录恰好出现一次。这种可以来回还原的配对叫作<strong>一一对应</strong>。仅仅数出 36 个数，还缺少这一步。</p>
+
+<h2>位置、数值与机会</h2>
+<p>表中两个格子写着同一个数完全正常。重复计算同一个位置才会出错。再把规则改成“乙复制甲”，只有从左上到右下的六格还能发生。其余格子能写出和，但出现机会是零。</p>
+<h2>离开这一节前</h2>
+<ol>
+<li>不看完整答案，检查自己表格的四个角和中间任意一条斜线。能解释斜线的方向吗？</li>
+<li><strong>独立迁移</strong>　一家店有两种面包和三种馅料，每份早餐各选一种，任何组合都能做。店员列了六份早餐，发现两份完全相同。可以确定漏了一种吗？能确定只漏了一种吗？</li>
+</ol>
+
+<details class="answer"><summary>完成后，核对本节解答</summary><h2>完整表</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>甲 ↓　乙 →</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td>6</td>
+<td>7</td>
+</tr>
+<tr>
+<td>2</td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td>6</td>
+<td>7</td>
+<td>8</td>
+</tr>
+<tr>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td>6</td>
+<td>7</td>
+<td>8</td>
+<td>9</td>
+</tr>
+<tr>
+<td>4</td>
+<td>5</td>
+<td>6</td>
+<td>7</td>
+<td>8</td>
+<td>9</td>
+<td>10</td>
+</tr>
+<tr>
+<td>5</td>
+<td>6</td>
+<td>7</td>
+<td>8</td>
+<td>9</td>
+<td>10</td>
+<td>11</td>
+</tr>
+<tr>
+<td>6</td>
+<td>7</td>
+<td>8</td>
+<td>9</td>
+<td>10</td>
+<td>11</td>
+<td>12</td>
+</tr>
+</tbody>
+</table></div>
+<p>甲为 4 的错误行里，乙为 4 时应写 8。若只抄录第 3 列的数，就会出现两个相邻的 7。四角从左上顺时针为 2、7、12、7。沿右上或左下走，两个位置的变化互相抵消。</p>
+<h2>早餐清单</h2>
+<p>一共六种。清单中有重复时最多覆盖五种，所以至少漏一种。还可能有别的重复，例如六份全都相同会漏五种。只有确认表里恰有五种不同早餐时，才能断言只漏了一种。</p>
+</details>
+<nav><a href="#s2">← 上一节</a><a href="#s4">下一节 →</a></nav></article>
+<article id="s4">
+<p>第 4 节　·　15.02.02　·　纸笔实验</p>
+<h1>为什么中间的点数和更常见？</h1>
+<p>会数数和加法即可　·　无需编程或游戏经验　·　新记号 6/36　·　无需证明软件</p>
+
+<p>翻出第一节的预测卡，先不改答案。你有办法不掷一次骰子，就比较两个人各自得分的机会吗？</p>
+
+<details open>
+<summary>题设 0 · 第一次接触这个场景？熟悉时可以收起</summary>
+<p>两人分别选 7 和 8。甲、乙两枚骰子掷出后，把数字相加。谁选的数与和相同，谁得一分。比如甲 2 乙 6，和为 8，选 8 的人得分。</p>
+</details>
+<h2>共同题设</h2>
+<p>两枚公平六面骰子每轮独立各掷一次。甲和乙的点数都从 1 到 6。我们比较<strong>一轮</strong>里得分的机会。表中甲定行、乙定列，每个格子代表一种等可能的结果。</p>
+<p>“36 个等可能的格子里有 6 个符合要求”可以写成 <strong>6/36</strong>，读作“三十六分之六”。斜线右边的 36 是总份数，叫分母。左边的 6 是符合要求的份数，叫分子。这个比例叫作事件的<strong>概率</strong>。只有各格等可能，直接按格子数求比例才有依据。</p>
+<h2>先用手指走两步</h2>
+<p>把手指放在 (1, 6)。和是 7。向左下走一步，变成 (2, 5)。甲多 1，乙少 1，和仍是 7。一直走到边界，记下经过几格。</p>
+<p>再找和为 8 的第一格。若甲是 1，乙需要是 7，已经越界。只好从 (2, 6) 起步。下图中 <strong>●</strong> 表示 7，<strong>◇</strong> 表示 8，点号表示其他结果。</p>
+
+<div id="target"></div>
+<pre><code class="language-text">             乙 →
+甲 ↓    1   2   3   4   5   6
+  1     ·   ·   ·   ·   ·   ●
+  2     ·   ·   ·   ·   ●   ◇
+  3     ·   ·   ·   ●   ◇   ·
+  4     ·   ·   ●   ◇   ·   ·
+  5     ·   ●   ◇   ·   ·   ·
+  6     ●   ◇   ·   ·   ·   ·
+</code></pre>
+<p><strong>7 占 6 格，8 占 5 格。</strong> 机会分别是 6/36 与 5/36。选 7 多了 1/36 的得分机会。这里的 36 是完整结果表的大小，连续玩 36 轮仍有可能一次 7 都没掷出。</p>
+
+<h2>换一个目标，移动整条斜线</h2>
+<p>在纸上圈定一个目标和。固定甲，算出还差几，超出 1 到 6 就划掉这一行。试试 2、5、9、12，再翻开下面的记录。离线阅读版可以直接切换目标。</p>
+<pre><code class="language-text"> 和   格数
+  2   ■
+  3   ■■
+  4   ■■■
+  5   ■■■■
+  6   ■■■■■
+  7   ■■■■■■
+  8   ■■■■■
+  9   ■■■■
+ 10   ■■■
+ 11   ■■
+ 12   ■
+</code></pre>
+<p>把表格转半圈，1 与 6 交换，2 与 5 交换，3 与 4 交换。每个点数与转过来后的对应点数相加都得 7。两枚一起看，原来的和加新的和就得 14。于是和为 5 的每一格都能找到唯一的和为 9 的伙伴，反过来也可以。这解释了图的对称。</p>
+
+<h2>一条能重复使用的理由</h2>
+<p>对于从 2 到 7 的目标，甲可以从 1 取到“目标减 1”，每次都恰有一个合法的乙。目标每增加 1，就多一行能用。超过 7 后用刚才的对称性，格数便逐步减少。图给出猜想，这个按行的论证说明了图为什么必须长这样。</p>
+<p>试着给第 1 节的自己写一条回信。把“我选……”和“因为……”补全，再说出一条改变后需要重新计算的规则。</p>
+<h2>独立迁移</h2>
+<p>甲袋有写着 1、2、3 的三张卡，乙袋有写着 1、2、3、4、5 的五张卡。每袋各抽一张，每张卡在自己袋里都等可能，两次抽取相互独立。你可以预先选一个总和，猜中就得分。哪些选择最好？朋友说“最好的选择总是只有一个”，你会怎么回应？</p>
+
+<details class="answer"><summary>完成后，核对本节解答</summary><h2>回信与检查</h2>
+<p>在原来 36 个等可能结果中，有 6 个能得到 7，有 5 个能得到 8，所以我选 7。总和 2、5、9、12 对应的格数依次是 1、4、4、1。把柱形图的格数合计应得 36。</p>
+<p>如果乙总是复制甲，7 不可能出现，8 在甲为 4 时出现。换了规则，连原来的优劣顺序都可能颠倒。</p>
+<h2>两个大小不同的袋子</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>甲 ↓　乙 →</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td>6</td>
+</tr>
+<tr>
+<td>2</td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td>6</td>
+<td>7</td>
+</tr>
+<tr>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td>6</td>
+<td>7</td>
+<td>8</td>
+</tr>
+</tbody>
+</table></div>
+<p>和从 2 到 8 分别有 1、2、3、3、3、2、1 格。4、5、6 并列最好，每个都占 3/15。因为甲只有三种，每种甲至多配一个乙来得到指定和，三个结果已达到上限。这个长方形表格给出了反例。</p>
+</details>
+<nav><a href="#s3">← 上一节</a><a href="#s5">下一节 →</a></nav></article>
+<article id="s5">
+<p>第 5 节　·　00.02.01　·　Python 实验</p>
+<h1>第一次打开 Notebook</h1>
+<p>会加法　·　第一次接触代码也可以　·　新记号 print 和 =　·　无需证明软件</p>
+
+<p>今天只做一件事。把屏幕上的 <strong>7</strong> 变成 <strong>8</strong>，并能告诉别人究竟改了什么。读到这里，如果你在手机或 GitHub 预览页上，可以先预测结果。要亲手改代码，请在电脑上打开本地副本。</p>
+
+<details open>
+<summary>题设 0 · 第一次接触这个场景？熟悉时可以收起</summary>
+<p>Notebook 可以想成一本带计算器的练习本。文件名以 .ipynb 结尾。每一块文字或程序叫一个<strong>单元</strong>，英文是 cell。执行程序的后台叫<strong>内核</strong>，英文是 kernel。浏览器是你看到的页面，内核负责计算。</p>
+<p>没安装过工具，请先按<a href="#start">第一次打开课程</a>准备。打开第 5 节文件后再回来。</p>
+</details>
+<h2>找到可以动手的地方</h2>
+<p>在 JupyterLab 里点一下下面写着 <code>print(2 + 5)</code> 的那一块。先用眼睛算出结果。按住键盘上的 <strong>Shift</strong>，轻敲一次 <strong>Enter</strong>，再松开。也可以点工具栏上的运行三角。若光标跳到了下一格，回头看刚刚那格的下方。</p>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NjAgMjM4IiB3aWR0aD0iNjYwIiBoZWlnaHQ9IjIzOCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9InQgZCI+Cjx0aXRsZSBpZD0idCI+6L+Q6KGM5LiA5Liq5Luj56CB5Y2V5YWDPC90aXRsZT48ZGVzYyBpZD0iZCI+6YCJ5oup6L6T5YWl5qC877yM5oyJIFNoaWZ0IOWSjCBFbnRlcu+8jOS7o+eggeS4i+mdouWHuueOsOaVsOWtlyA344CCPC9kZXNjPgo8cmVjdCB3aWR0aD0iNjYwIiBoZWlnaHQ9IjIzOCIgcng9IjE2IiBmaWxsPSIjZjVmNWVlIi8+CjxyZWN0IHg9IjMyIiB5PSI2NyIgd2lkdGg9IjgiIGhlaWdodD0iMTM2IiByeD0iNCIgZmlsbD0iIzBhNzA2NyIvPgo8cmVjdCB4PSI0OCIgeT0iNjciIHdpZHRoPSI1ODAiIGhlaWdodD0iMTM2IiByeD0iOCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjY2VlMGQ5Ii8+CjxwYXRoIGQ9Ik00OCAxMzZINjI4IiBzdHJva2U9IiNjZWUwZDkiLz4KPGcgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjEiIGZpbGw9IiMxMzRhNDQiPjx0ZXh0IHg9IjQ4IiB5PSI0MiI+4pGgIOmAieS4rei+k+WFpeagvDwvdGV4dD48dGV4dCB4PSIzMzkiIHk9IjQyIj7ikaEg5oyJIFNoaWZ0ICsgRW50ZXI8L3RleHQ+PHRleHQgeD0iMzYyIiB5PSIxNzgiPuKRoiDnnIvov5nph4znmoTnu5Pmnpw8L3RleHQ+PC9nPgo8ZyBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjI2IiBmaWxsPSIjMWUzNjM0Ij48dGV4dCB4PSI3MCIgeT0iMTEwIiBmaWxsPSIjNjQ3ODc1Ij5bMV08L3RleHQ+PHRleHQgeD0iMTQ4IiB5PSIxMTAiPnByaW50KDIgKyA1KTwvdGV4dD48dGV4dCB4PSIxNDgiIHk9IjE3OCI+NzwvdGV4dD48L2c+CjxwYXRoIGQ9Ik0zNDAgMTcwSDE5M20xMC04LTEwIDggMTAgOCIgc3Ryb2tlPSIjYTA0NzJlIiBmaWxsPSJub25lIiBzdHJva2Utd2lkdGg9IjMiLz4KPC9zdmc+Cg==" alt="操作示意。选中写着 print(2 + 5) 的代码格，按 Shift 和 Enter，格子下方出现 7" /></p>
+<p><code>print</code> 读作“显示出来”。圆括号说明要显示什么。程序先算里面的加法，再把答案送到下面。请使用英文半角括号。</p>
+
+<pre class="code"><code>print(2 + 5)</code></pre>
+<pre class="out">7</pre>
+<p><strong>第一次改动。</strong> 回到这格，把 5 换成 6。先别按键，看看旧结果有没有消失。再运行这一格，看看哪一刻数字真的变了。最后把 6 换回 5 并重新运行。</p>
+<p>如果文件刚打开就有 7，那是作者保存在文件里的上一次输出。即使你还没计算，它也能显示。改成 6 再亲手运行，才能确认自己的环境正在工作。</p>
+<h2>给数字取个名字</h2>
+<p>有两个袋子，左边装 2 个球，右边装 5 个球。我们想换掉右边的数量，又想让计算规则保持不动。</p>
+<ul>
+<li><code>left</code> 表示左边，<code>right</code> 表示右边。名字由我们选择，不需要先学英语。</li>
+<li>Python 中的 <code>left = 2</code> 表示把右边的数 2 交给名字 left 记着。这个动作叫<strong>赋值</strong>。这个名字是一个<strong>变量</strong>。</li>
+<li>逐行往下读。前两行记数，第三行取出这两个数相加并显示。</li>
+</ul>
+
+<pre class="code"><code>left = 2
+right = 5
+print(left + right)</code></pre>
+<pre class="out">7</pre>
+<p>现在试试只改一行，让结果变成 8。哪一行改了以后，第三行仍能原封不动地工作？能找到另一种办法吗？</p>
+<h2>卡住时从这里找</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>看到什么</th>
+<th>先做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>网页上点不进代码</td>
+<td>核对自己是否在 GitHub 或离线阅读页。运行需要在 JupyterLab 打开 .ipynb 文件</td>
+</tr>
+<tr>
+<td>左边出现 [*]</td>
+<td>内核正在忙。先等一下，不要连续点运行</td>
+</tr>
+<tr>
+<td>出现 NameError</td>
+<td>程序不认识一个名字。对照拼写与大小写，确认赋值那行已运行</td>
+</tr>
+<tr>
+<td>出现 SyntaxError</td>
+<td>检查括号是否成对，加号、括号是否用了英文输入法</td>
+</tr>
+<tr>
+<td>怎么改都回不去</td>
+<td>把两格照本页改回原样，重新运行。需要原文件时从下载包重新解压到新文件夹</td>
+</tr>
+</tbody>
+</table></div>
+<h2>独立迁移</h2>
+<p>你参加一次图书交换，上午收到了 12 本，下午收到了 9 本。写一格能显示全天数量的程序。下午又补登记了 2 本。保留原来的计算规则，更正输入并重算。把你实际看到的两次结果记在纸上。</p>
+
+<details class="answer"><summary>完成后，核对本节解答</summary><h2>把 7 改成 8</h2>
+<p>第一格把 5 换成 6 后，必须再次执行才会得到 8。第二格可以让 left 记住 3，或者让 right 记住 6。任选一种，其余行保持原样。</p>
+<h2>图书交换</h2>
+<pre><code class="language-python">morning = 12
+afternoon = 9
+print(morning + afternoon)
+</code></pre>
+<p>第一次显示 21。把第二行更正成 <code>afternoon = 11</code>，再执行这一格，得到 23。若只把最后一行换成 <code>print(23)</code>，这次也显示 23，但下次更改输入时程序无法跟着算。</p>
+</details>
+<nav><a href="#s4">← 上一节</a><a href="#s6">下一节 →</a></nav></article>
+<article id="s6">
+<p>第 6 节　·　00.02.02　·　Python 实验</p>
+<h1>让计算机核对一张表</h1>
+<p>会加法　·　会运行一格代码　·　新记号 for、range 和 ==　·　无需证明软件</p>
+
+<p>一张表有六行六列，填错一个格子尚可逐个寻找。如果表里有一万个格子，你还会用手指一个个点吗？先拿一个小到能算清的例子，看看怎样信任一段程序。</p>
+
+<details open>
+<summary>题设 0 · 第一次接触这个场景？熟悉时可以收起</summary>
+<p>有两叠卡片。甲叠写着 1、2，乙叠写着 1、2、3。每次从两叠各取一张，记录甲的数、乙的数和两数之和，然后放回。我们希望列出全部不同搭配。读过骰子课的同学可以把卡片当作小号骰子，没读过也可以直接查下面的表。</p>
+</details>
+<h2>共同题设</h2>
+<p>甲从 1 取到 2，乙从 1 取到 3。每个甲与每个乙配一次，数字相同也允许。目标是查出其中有多少对的和恰好为 4。这里只做完整列举，暂时不问抽到它的概率。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>甲 ↓　乙 →</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+<td>4</td>
+</tr>
+<tr>
+<td>2</td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+</tr>
+</tbody>
+</table></div>
+<p>一行里甲固定，乙挨个变。第一行有 (1, 3)，第二行有 (2, 2)，所以应找到两对。还应当能找出两行各三对，合计六对。这两个预期分开记。</p>
+<h2>先让程序报数</h2>
+<p><code>for</code> 表示“依次取”，<code>in</code> 表示“从这里取”。<code>range(1, 4)</code> 给出从 1 起、到 4 之前停下的整数。冒号后下一行向右缩进四个空格，表示每取一个数都要做一次这件事。</p>
+
+<pre class="code"><code>for b in range(1, 4):
+    print(b)</code></pre>
+<pre class="out">1
+2
+3</pre>
+<p>把这格念成一句话。“让 b 轮流代表 1、2、3，每换一次就显示一次。”如果需要把 4 也报出来，停止位置应该填几？</p>
+<h2>每一行都从头走一遍</h2>
+<p>下面第一层让 a 取甲的数。每换一个 a，第二层就从 1 重新取乙的数 b。最里的显示语句缩进两层。逗号隔开三项要显示的东西，依次是甲、乙、和。先预测第三行和第四行，再运行。</p>
+
+<pre class="code"><code>for a in range(1, 3):
+    for b in range(1, 4):
+        print(a, b, a + b)</code></pre>
+<pre class="out">1 1 2
+1 2 3
+1 3 4
+2 1 3
+2 2 4
+2 3 5</pre>
+<h2>只留下想要的结果</h2>
+<p>这一次把最大的卡号交给 <code>rows</code> 和 <code>cols</code> 记住，用 <code>target</code> 表示要找的和。它们分别读作行数、列数、目标。终点要多写 1 才能取到最大的卡号。</p>
+<ul>
+<li><code>hits = 0</code> 从零开始记符合要求的次数。</li>
+<li><code>if</code> 是“如果”。一个等号用来赋值，两个等号 <code>==</code> 用来问“两边相等吗”。</li>
+<li><code>hits = hits + 1</code> 先读出旧次数，加 1，再用新次数替换旧次数。它没有声称一个数等于自身加一。</li>
+<li>最后一行回到最左边，等所有搭配检查完，只显示一次总数。</li>
+</ul>
+
+<pre class="code"><code>rows = 2
+cols = 3
+target = 4
+hits = 0
+for a in range(1, rows + 1):
+    for b in range(1, cols + 1):
+        if a + b == target:
+            print(a, b)
+            hits = hits + 1
+print(&quot;符合的对数&quot;, hits)</code></pre>
+<pre class="out">1 3
+2 2
+符合的对数 2</pre>
+<h2>故意让它少算</h2>
+<p>暂时把 <code>cols + 1</code> 改成 <code>cols</code>，再运行。哪一个 b 消失了？为什么结果只少一对，整张表却少查了两格？改回原样。再把行数和列数设成 6，目标改成 7，然后改成 8。和第 4 节的图对照，或手写两组搭配。做完将行数、列数、目标分别恢复为 2、3、4，重跑本节。</p>
+<p>程序<strong>枚举</strong>时每个位置恰好走一次。若改成随机抽卡，某一对可能出现两次，也可能一次都看不到。两种实验回答的问题不同。</p>
+<h2>独立迁移</h2>
+<p>展柜有 3 排，每排 4 个位置，排和位置都从 1 开始编号。工作人员核对“两个编号相加为 5”的格子。请列出应核对的格子并提交一份可重复运行的检查。再想一个测试，能发现有人遗漏了最后一排。</p>
+
+<details class="answer"><summary>完成后，核对本节解答</summary><h2>查错</h2>
+<p>想显示到 4，停止位置填 5。两层循环的第三行是 1、3、4，第四行是 2、1、3。少了乙的 3，会漏查 (1, 3) 和 (2, 3)，其中只有前者的和是 4。六行六列时，和为 7 的有六对，和为 8 的有五对。</p>
+<h2>展柜</h2>
+<p>符合的格子是 (1, 4)、(2, 3)、(3, 2)。将第三格的三个输入依次换成 3、4、5，可核对得到三对。用最大和 7 再测一次，只有 (3, 4) 能得到 7。程序若漏掉最后一排，会错报零对。最大和测试也对遗漏最后一列敏感，若要区分两种故障，可再检查排号和列号各自出现的最大值。</p>
+</details>
+<nav><a href="#s5">← 上一节</a><a href="#s7">下一节 →</a></nav></article>
+<article id="s7">
+<p>第 7 节　·　00.02.03　·　Python 实验</p>
+<h1>改了数字，为什么答案没变？</h1>
+<p>会运行代码　·　会读赋值与加法　·　新概念 内核状态　·　无需证明软件</p>
+
+<p>有时候，屏幕上每一行看起来都对，答案却是昨天的。今天我们要亲手制造一次这样的错觉，再让别人能够复现正确结果。</p>
+
+<details open>
+<summary>题设 0 · 第一次接触这个场景？熟悉时可以收起</summary>
+<p>一间教室先放了 12 把椅子，又借来 3 把。把原来的数量叫作 base，把借来的数量叫作 extra，总数叫作 total。</p>
+</details>
+<h2>共同题设</h2>
+<p>初始数量 12，借入数量 3，无其他增减。后来发现借入的实际数量应为 8。第一次先按原始记录算。</p>
+<p>要分清三个位置。<strong>文件</strong>保存你写的指令和上次留下的输出，<strong>内核</strong>在运行期间记住变量，<strong>输出区</strong>展示某一刻的计算结果。改字、执行、保存是三个不同的动作。</p>
+<p>先从上到下分别运行下面三格。给每格起一个短名字，方便稍后跳回去。</p>
+
+<h3>甲 · 记下输入</h3>
+
+<pre class="code"><code>base = 12
+extra = 3</code></pre>
+<h3>乙 · 计算并记住结果</h3>
+
+<pre class="code"><code>total = base + extra</code></pre>
+<h3>丙 · 读出上次记住的总数</h3>
+
+<pre class="code"><code>print(total)</code></pre>
+<pre class="out">15</pre>
+<h2>做一次有意的乱序实验</h2>
+<ol>
+<li>在甲把 3 改成 8，先不执行甲。只运行丙。写下读到的数。</li>
+<li>执行甲，再执行丙。你确定这次会变吗？</li>
+<li>执行乙，再执行丙。哪一步才把新数字带进 total？</li>
+</ol>
+<p>可以用这一格给内核拍一张“快照”。回头重做上面三个步骤，每做一步都在这里运行一次。</p>
+
+<pre class="code"><code>print(&quot;原有&quot;, base, &quot;借入&quot;, extra, &quot;总数&quot;, total)</code></pre>
+<pre class="out">原有 12 借入 3 总数 15</pre>
+<h2>对照你的记录</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>到哪一步</th>
+<th>甲格文字中的借入</th>
+<th>内核记住的借入</th>
+<th>内核记住的总数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>初次依序执行</td>
+<td>3</td>
+<td>3</td>
+<td>15</td>
+</tr>
+<tr>
+<td>只改字</td>
+<td>8</td>
+<td>3</td>
+<td>15</td>
+</tr>
+<tr>
+<td>重跑甲</td>
+<td>8</td>
+<td>8</td>
+<td>15</td>
+</tr>
+<tr>
+<td>再跑乙</td>
+<td>8</td>
+<td>8</td>
+<td>20</td>
+</tr>
+</tbody>
+</table></div>
+<p>运行乙时，Python 读出两个数、做一次加法、把结果交给 total。它没有给 total 安装一个监听输入变化的开关。旧值 15 像你昨天拍的照片。重看照片不会改变画面。</p>
+<h2>把本子交给下一位读者</h2>
+<p>先保存正在编辑的副本。选择 <strong>Kernel → Restart Kernel and Run All Cells</strong>（重启内核并运行全部单元），确认后等待完成。重启会清掉这本练习当前内核里记住的变量。若菜单中分开列出，也可先重启，再从 Run 菜单运行所有单元。</p>
+<ul>
+<li>如果甲保留 8，重跑后丙应显示 20。把它还原成 3 再重跑，才会回到本书的 15。</li>
+<li>若在刚重启且尚未重算时只执行丙，会遇到 <code>NameError</code>。此时找不到 total，先运行甲、乙。</li>
+<li>已经打印的旧数字可能仍在页面上。只拿一张输出截图不能证明程序按顺序算过。</li>
+</ul>
+<h2>独立迁移</h2>
+<p>演出原计划上午和下午各安排 4 名志愿者，两组人员不重叠。后来下午变为 6 名。一位同学提交的文件里写着 4 和 6，输出却是 8。给出一种能造成此现象的操作记录，并写下接手文件的人怎样判断现在的结果可信。</p>
+
+<details class="answer"><summary>完成后，核对本节解答</summary><h2>椅子实验</h2>
+<p>依次读到 15、15、20。只改文字时没有改变内核。重新赋值后，借入数量已变，总数仍然是先前计算得到的数。只有再次计算总数才得到 20。</p>
+<h2>志愿者排班</h2>
+<p>先令上午和下午各为 4，计算总数并打印，得到 8。再把下午改成 6，运行输入格，跳过总数格，直接打印旧总数。文件也可能只更改了文字并保留旧输出，单看截图无法断定是哪一种。</p>
+<p>从新内核依序执行文件，核对两项输入及合计 10。再把下午设为 0 做一次独立检查，合计应为 4。恢复下午为 6，从头运行并保存。</p>
+</details>
+<nav><a href="#s6">← 上一节</a><a href="#s8">下一节 →</a></nav></article>
+<article id="s8">
+<p>第 8 节　·　00.02.04　·　Python 实验</p>
+<h1>换到订单问题，还能解释总量吗？</h1>
+<p>能读小表格　·　可用前几节的 Python　·　新记号 (甲, 乙)　·　无需证明软件</p>
+
+<details open>
+<summary>题设 0 · 第一次接触这个场景？熟悉时可以收起</summary>
+<p>一个社区配送站每小时收两家店的订单。上午 9 点到 10 点，甲店送来 1 单，乙店送来 2 单，记录员写 (1, 2)。站里共收到 3 单。若这个小时只能处理 2 单，就有 1 单需要另外安排。数量“占多少”可以用几份中的几份来回答。例如四个小时中有一个小时停业，停业时间就占 1/4。</p>
+</details>
+<h2>共同题设</h2>
+<p>每小时甲、乙两家店各可能送来 0、1 或 2 单。(甲, 乙) 的第一项属于甲店，第二项属于乙店。每小时单独评估，不把前一小时的订单带到下一小时。<strong>总量大于 2</strong> 的小时需要临时加人。正好 2 单时不加人。</p>
+<p>下面是为练习构造的两个场景，没有使用真实店铺数据。</p>
+<p><strong>场景甲 · 排班前的设想</strong></p>
+<p>两家店各自出现 0、1、2 单的机会相同。知道其中一家店的单量，不会改变另一家店出现各个单量的机会。</p>
+
+<p><strong>场景乙 · 一份交接记录</strong></p>
+<p>下面列出 12 个小时的记录。要回顾那段时间，就从这 12 个小时中等机会选一个。</p>
+<p>读代码时，<code>hours</code> 是这份记录的名字。方括号把所有记录放在一起，每个圆括号是一小时，写满一行后接着往下读。运行下面一格会原样显示记录。</p>
+
+<pre class="code"><code>hours = [
+    (0, 0), (1, 2), (2, 1), (1, 2),
+    (2, 1), (0, 0), (0, 0), (2, 1),
+    (1, 2), (0, 0), (1, 2), (2, 1)
+]
+print(hours)</code></pre>
+<pre class="out">[(0, 0), (1, 2), (2, 1), (1, 2), (2, 1), (0, 0), (0, 0), (2, 1), (1, 2), (0, 0), (1, 2), (2, 1)]</pre>
+<h2>请交一份排班建议</h2>
+<ol>
+<li>两个场景中，每家店单独看，0、1、2 单各占多少？把两家合在一起，哪些总量可能出现，各占多少？</li>
+<li>两个场景里，需要加人的机会各有多大？若用场景甲的结论去解释场景乙，差多少？</li>
+<li>同事说“只要每家店单独的情况一样，总量就会一样”。你会如何回答？请给出能让对方复查的证据。</li>
+<li>主管希望你直接据此承诺下个月的排班。你愿意承诺什么？还需要知道什么？</li>
+</ol>
+<p>可以在下面留下你的计算，也可以先写在纸上。提交时请把依据、判断和仍然不确定的地方分开。</p>
+
+<pre class="code"><code># 在这里写你的计算，或在纸上完成。</code></pre>
+<p>完成后再打开下方的独立解答。</p>
+
+<details class="answer"><summary>完成后，核对本节解答</summary><h2>两家店各自与合计</h2>
+<p>两个场景对每家店单独看都一样。场景甲按题设各占三分之一。场景乙的每一列中，0、1、2 都恰好出现四次，各占 4/12。</p>
+<p>场景甲中两家独立，九个有序对等可能。场景乙要按小时计数，(0, 0)、(1, 2)、(2, 1) 各出现四次，其余组合没有出现。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>总量</th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>场景甲</td>
+<td>1/9</td>
+<td>2/9</td>
+<td>3/9</td>
+<td>2/9</td>
+<td>1/9</td>
+</tr>
+<tr>
+<td>场景乙</td>
+<td>4/12</td>
+<td>0</td>
+<td>0</td>
+<td>8/12</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>两行各自加起来都等于 1。需要加人的是 3 单或 4 单。场景甲有 3/9，即三分之一。场景乙有 8/12，即三分之二。照搬第一种估计会少算三分之一，约 <strong>33.3 个百分点</strong>。若按 12 个小时的尺度比较，一个是模型下平均 4 小时，另一个是给定记录中的 8 小时。</p>
+<h2>哪条假设变了</h2>
+<p>单店各自的概率叫<strong>边缘分布</strong>，两家一起出现的配对概率叫<strong>联合分布</strong>。场景乙一旦甲送来 1 单，乙就一定送来 2 单。场景甲知道甲的单量后，乙送来 2 单的机会仍是三分之一。相同的边缘分布可以有不同的联合分布。</p>
+<h2>可以复查的程序</h2>
+<p>把下面的代码贴到读入 hours 之后的新单元。这段解答先组成九种搭配，再对两份记录分别计数。0 到 4 共五类，使用下标从 0 开始的五个位置保存次数。</p>
+<pre><code class="language-python">pairs = []
+for a in range(3):
+    for b in range(3):
+        pairs.append((a, b))
+
+for data in [pairs, hours]:
+    counts = [0, 0, 0, 0, 0]
+    for a, b in data:
+        counts[a + b] += 1
+    print(counts, &quot;加人小时或情形&quot;, counts[3] + counts[4], &quot;共&quot;, len(data))
+</code></pre>
+<p><code>append</code> 把一条记录加到列表末尾，<code>+= 1</code> 把原来的次数加一，<code>len</code> 数记录条数。依次应得到 [1, 2, 3, 2, 1] 和 [4, 0, 0, 8, 0]。</p>
+<h2>给主管的话</h2>
+<p>若只解释这份记录，12 小时中有 8 小时超过容量。若预测下个月，应先收集有时间标记的两店配对数据，区分工作日、促销和共同高峰，检查记录是否缺失及是否有积压。这里没有抽取真实月份，也没有给出加人与延误的成本，不能据此确定最优的人手或承诺未来频率。</p>
+</details>
+<nav><a href="#s7">← 上一节</a><a href="#s1">回到预测卡 ↗</a></nav></article>
+<article id="start"><h1>第一次在电脑上运行课程</h1>
+<p><a href="#s5">返回第 5 节</a></p>
+<p>第 1–4 节随时可以用纸笔做。后四节可以先读保存的输出。若要修改并运行 Python，请在电脑上准备一次本地环境。下面选用 Python 3.12 与 JupyterLab 4，所有例题都只用 Python 自带的功能。第一次下载安装需要联网，练习数据都在文件里。</p>
+<h2>1　拿到文件</h2>
+<p>从<a href="https://github.com/qiyueqiu/d2m">项目首页</a>选择 <strong>Code → Download ZIP</strong> 或<a href="https://github.com/qiyueqiu/d2m/archive/refs/heads/main.zip">直接下载压缩包</a>。先解压，打开能看到 <code>BOOK.md</code>、<code>lessons</code> 和 <code>requirements.txt</code> 的那层文件夹。保留原压缩包以便恢复练习。</p>
+<h2>2　准备 Python</h2>
+<p>先打开“终端”，也就是输入命令的窗口。Windows 可在上述文件夹空白处右键选择“在终端中打开”。macOS、Linux 可以打开终端，输入 <code>cd</code> 和一个空格，拖入上述文件夹，按回车。命令每次运行一行，上一行完成后再继续。请在终端中输入，不要写进练习本。</p>
+<p><strong>Windows</strong> 先运行 <code>py -3.12 --version</code>。<strong>macOS / Linux</strong> 先运行 <code>python3 --version</code>。看到 Python 3.12.x 即可继续。若没有 Python，请从 <a href="https://www.python.org/downloads/">Python 下载页</a>安装适用于本机的 Python 3.12，重新打开终端。若机器已有其他版本，以下 macOS / Linux 命令中的 <code>python3</code> 可换成 <code>python3.12</code>。Linux 可能需要由系统包管理器另装对应的 venv 模块。</p>
+<h2>3　打开练习本</h2>
+<p>第一行在项目里建一个单独放工具的文件夹，第二行安装清单里的工具。以后只需在相同文件夹运行第三行。</p>
+<p><strong>Windows PowerShell</strong></p>
+<pre><code class="language-powershell">py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m jupyterlab
+</code></pre>
+<p><strong>macOS / Linux</strong></p>
+<pre><code class="language-sh">python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m jupyterlab
+</code></pre>
+<p>启动后让终端保持打开。浏览器一般会自动打开本机页面。若没有，复制终端里以 <code>http://localhost</code> 或 <code>http://127.0.0.1</code> 开头的完整地址到浏览器。这是你的本地访问地址，不要公开带有 token 的链接。</p>
+<p>在左边的文件栏里双击 <code>lessons</code> → <code>00-数学起步</code> → <code>00.02.01.ipynb</code>。若提示选择内核，选 Python 3。点击写有 <code>print(2 + 5)</code> 的代码格，按 Shift + Enter。下方出现 7 后，把 5 换成 6，再次运行，看到 8 表示准备好了。</p>
+<h2>4　保存、离开与恢复</h2>
+<ul>
+<li>保存用文件菜单的 Save。退出前回到终端按 Ctrl+C，按屏幕提示确认关闭。下次重开文件后请从头运行。</li>
+<li>若找不到 requirements.txt，检查终端所在的文件夹，常见原因是仍在压缩包外面一层。</li>
+<li>若想恢复原稿，先保留自己的文件，再从压缩包解压一份到新位置，仅取出需要恢复的练习本。</li>
+<li>只运行自己理解、来源可信的代码。遇到困难可以<a href="https://github.com/qiyueqiu/d2m/issues/new?template=reader.md">提交问题</a>，附系统名称、步骤和去掉私人信息后的错误末行。</li>
+</ul>
+<p>可对照 <a href="https://jupyter.org/install">Jupyter 官方安装说明</a>与 <a href="https://jupyterlab.readthedocs.io/en/stable/user/notebook.html">JupyterLab Notebook 操作指南</a>。</p>
+</article></main>
+<footer>《动手学数学》首批试读稿 · D2M contributors · <a href="https://github.com/qiyueqiu/d2m">项目及 Notebook</a> ·
+<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">教材 CC BY-NC-SA 4.0</a> ·
+<a href="https://github.com/qiyueqiu/d2m/blob/main/LICENSES/MIT.txt">代码 MIT</a>
+<br>页面可离线阅读。数字实验在浏览器内完成，刷新会清除填写记录。Python 程序请在电脑上打开练习本运行。</footer>
+<script>
+const toc = document.querySelector('#toc');
+function show(){
+  const id = location.hash.slice(1);
+  toc.value = [...toc.options].some(o => o.value === id) ? id : 's1';
+  document.querySelectorAll('article').forEach(a => a.hidden = a.id !== toc.value);
+  document.title = document.getElementById(toc.value).querySelector('h1').textContent + ' · 动手学数学';
+  scrollTo(0,0);
+}
+toc.onchange = () => location.hash = toc.value;
+window.addEventListener('hashchange',show);
+function grid(host,fill){
+  host.className='lab';
+  host.innerHTML = fill
+    ? '<h3>自己填一张表</h3><p>行是甲，列是乙。每格写一个和，随时可以核对。虚线框表示需要再想一想。</p>'
+    : '<h3>移动一条斜线</h3><p>先猜能选中几格，再换目标。行是甲，列是乙。带 ● 的格子满足目标。</p>';
+  const table=document.createElement('table'), cells=[];
+  table.setAttribute('aria-label',fill?'填写两数之和':'查看目标点数');
+  for(let a=0;a<=6;a++){
+    const row=table.insertRow();
+    for(let b=0;b<=6;b++){
+      if(!a||!b){
+        const th=document.createElement('th');
+        th.scope=a?'row':'col'; th.textContent=a||b||'＋'; row.append(th);
+        continue;
+      }
+      const td=row.insertCell(), value=a+b;
+      cells.push({td,value});
+      if(fill){
+        const input=document.createElement('input');
+        input.inputMode='numeric'; input.maxLength=2; input.autocomplete='off';
+        input.setAttribute('aria-label','甲 '+a+' 乙 '+b+' 的和');
+        input.oninput=()=>{td.className='';input.removeAttribute('aria-invalid');result.textContent='已修改，请重新核对。'};
+        td.append(input);
+      }
+    }
+  }
+  const bar=document.createElement('div'), result=document.createElement('output');
+  result.setAttribute('aria-live','polite');bar.className='flex';host.append(table,bar,result);
+  if(fill){
+    bar.innerHTML='<button>核对已填格</button><button>清空</button>';
+    bar.firstChild.onclick=()=>{
+      let correct=0,wrong=0;
+      for(const {td,value} of cells){
+        const input=td.firstChild, s=input.value.trim();
+        if(!s) continue;
+        const ok=s===String(value);
+        td.className=ok?'right':'wrong';
+        input.setAttribute('aria-invalid',String(!ok));
+        if(ok) correct++; else wrong++;
+      }
+      result.textContent='正确 '+correct+' 格，需修改 '+wrong+' 格，未填 '+(36-correct-wrong)+' 格。';
+    };
+    bar.lastChild.onclick=()=>{
+      for(const {td} of cells){td.firstChild.value='';td.firstChild.removeAttribute('aria-invalid');td.className=''}
+      result.textContent='已清空。';
+    };
+  }else{
+    bar.innerHTML='<button aria-label="目标减一">−1</button><strong></strong><button aria-label="目标加一">+1</button>';
+    function update(goal){
+      let count=0;
+      for(const {td,value} of cells){
+        const chosen=value===goal;
+        td.className=chosen?'hit':'';
+        td.textContent=chosen?'●':value;
+        if(chosen) count++;
+      }
+      bar.querySelector('strong').textContent='目标和 '+goal;
+      bar.firstChild.disabled=goal===2;bar.lastChild.disabled=goal===12;
+      bar.firstChild.onclick=()=>update(goal-1);
+      bar.lastChild.onclick=()=>update(goal+1);
+      result.textContent='和为 '+goal+' 的有 '+count+' 格，占 '+count+'/36。';
+    }
+    update(7);
+  }
+}
+grid(document.querySelector('#fill'),true);
+grid(document.querySelector('#target'),false);
+show();
+</script>
+</html>

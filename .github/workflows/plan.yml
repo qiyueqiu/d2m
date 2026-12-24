@@ -17,3 +17,18 @@ jobs:
         run: python3 tools/verify_plan.py
       - name: 复算总量、展开路线并回归检查新增要求
         run: python3 -m unittest tools.test_verify_plan -v
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: 安装试读环境
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install -r requirements.txt
+      - name: 清空并逐本重跑，核对参考程序与离线阅读版
+        run: |
+          .venv/bin/python tools/verify_lessons.py
+          .venv/bin/python tools/build_reader.py --check
