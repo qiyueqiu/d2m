@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file: data:; base-uri 'none'; form-action 'none'">
+<title>$title · 动手学数学</title>
+<link rel="stylesheet" href="book.css">
+<script defer src="book.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">跳到正文</a>
+<header><div class="wrap mast">
+  <a class="brand" href="index.html"><i aria-hidden="true">∑</i> 动手学数学</a>
+  <nav aria-label="项目入口"><a href="../labs/index.html">数学实验室 ↗</a><a href="../read.html">首批试读 ↗</a></nav>
+</div></header>
+$content
+<footer class="wrap">
+  <a href="#top">回到顶部 ↑</a>
+  <p>《动手学数学》© 2026 D2M contributors · 离线排版版<br>
+  教材与原创图表 <a href="../LICENSES/CC-BY-NC-SA-4.0.txt">CC BY-NC-SA 4.0</a>　代码 <a href="../LICENSES/MIT.txt">MIT</a>　<a href="../LICENSE">来源与许可</a></p>
+  <p>请在完整项目目录内使用。浏览器仅展示代码和保存的输出，运行 Python 需在本地打开 Notebook。</p>
+</footer>
+</body>
+</html>
+<!--split-->
+<main id="main" class="wrap">
+  <div class="intro">
+    <div><div class="eyebrow">D2M　 /　离线阅读版</div>
+      <h1>全书目录</h1>
+      <p>收录 $chapters 章，$count / $budget 节有正文和解答。稿件仍在审校中。</p>
+    </div>
+    <div id="progress" hidden>
+      <div><strong id="tally"></strong> <span>节已读</span></div>
+      <progress max="$count" value="0" aria-label="已读节数"></progress>
+      <a id="resume" hidden></a>
+      <small id="storage">勾选已读，进度保存在此浏览器。</small>
+    </div>
+  </div>
+  <noscript>可直接浏览各篇，使用浏览器的页内查找。搜索与进度需启用 JavaScript。</noscript>
+  <div class="search" hidden>
+    <label for="query">查找课程</label>
+    <input type="search" id="query" placeholder="输入课号、篇章名或正文关键词" autocomplete="off">
+    <button type="button" id="clear">清除</button>
+    <span role="status" id="count"></span>
+  </div>
+  <div class="shelf">
+    <aside>
+      <select id="jump" aria-label="按章跳转" hidden><option value="">按章跳转…</option>$options</select>
+      <h2>按篇浏览</h2><nav aria-label="篇目录">$menu</nav>
+    </aside>
+    <div id="list">
+      <p id="empty" hidden>未找到匹配的课程。试试更短的关键词，或清除搜索。</p>
+      $contents
+    </div>
+  </div>
+</main>
+<!--split-->
+<nav class="rail" aria-label="本节导航"><div class="wrap">
+  <a href="index.html#$number">← 返回目录</a>
+  <span>$number</span>$premise<a href="#answer">核对解答</a>
+</div></nav>
+<main id="main" class="reading">
+  <div class="crumb"><a href="index.html#$chapter">$chapter　$chapter_title</a>　/　$number</div>
+  <article>$body</article>
+  <details id="answer"><summary>独立作答后，展开本节解答</summary>
+    $answer
+    <a href="#top">↑ 返回正文</a>
+  </details>
+  <div class="tools">
+    <a href="$notebook" download>下载原课 Notebook</a>
+    <a id="finish" href="index.html#done-$number" hidden>标记读完并返回目录 ✓</a>
+  </div>
+  <div class="order">按全书节号继续</div>
+  <nav class="neighbors" aria-label="全书顺序">$previous$following</nav>
+</main>
+<!--split-->
+:root {
+  --ink:#192f32; --pine:#075951; --deep:#123e3d; --clay:#994327; --pale:#e9f2eb;
+  --rule:#d5dfd9; --soft:#536967; --paper:#fbfaf6;
+  --serif:"Songti SC","Source Han Serif SC","Noto Serif CJK SC","STSong",serif;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  color:var(--ink); background:var(--paper); font:106.25%/1.85 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+  overflow-wrap:anywhere; scroll-padding-top:4.5rem; line-break:strict;
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body,h1,h2,h3,p {margin:0}
+a {color:var(--pine); text-decoration-thickness:1px; text-underline-offset:.22em}
+a:hover,summary:hover {color:var(--clay)}
+:focus-visible {outline:3px solid #e48b27; outline-offset:3px}
+.skip {position:fixed; left:1rem; top:-6rem; z-index:10; padding:.5rem; background:white}
+.skip:focus {top:1rem}
+.wrap {width:min(70rem,92%); margin:auto}
+header {color:white; background:var(--deep); border-bottom:3px solid #d0a465}
+header a,header a:hover {color:white; text-decoration:none}
+header a:hover {text-decoration:underline}
+.mast,.mast nav,.rail .wrap,.intro,.tools,.neighbors,.search {display:flex; align-items:center; justify-content:space-between; gap:1rem}
+.mast {padding-block:.85rem; font-size:.86rem}
+.brand {font:700 1.23rem/1.3 var(--serif); letter-spacing:.06em}
+.brand i {font:normal 1.38rem Georgia,serif; color:#fed699; margin-right:.25rem}
+h1,h2,h3 {font-family:var(--serif); color:var(--deep); line-height:1.45; text-wrap:pretty}
+h1 {font-size:clamp(1.65rem,3.6vw,2.4rem); letter-spacing:.02em; margin:.3em 0}
+h2 {font-size:1.44rem; margin:1.8em 0 .65em}
+h3 {font-size:1.18rem; margin:1.5em 0 .5em}
+footer.wrap {border-top:1px solid var(--rule); padding-block:1.5rem 3.5rem; font-size:.82rem; color:var(--soft)}
+footer>a {float:right}
+footer p+p {margin-top:.6rem}
+.intro {padding:clamp(1.4rem,4vw,3.4rem) 0 1.7rem; align-items:flex-end}
+.eyebrow,.crumb {font-size:.82rem; font-weight:650; color:var(--clay); letter-spacing:.07em}
+.intro p,small {color:var(--soft); font-size:.88rem}
+#progress {flex:0 0 18rem; border-left:1px solid var(--rule); padding-left:1.6rem; font-size:.9rem}
+#tally {font:700 1.45rem Georgia,serif; color:var(--pine)}
+#storage,#resume {display:block; font-size:.8rem}
+progress {display:block; width:100%; height:.55rem; margin:.5rem 0; accent-color:var(--pine)}
+.search {justify-content:flex-start; padding:1rem 1.15rem; background:var(--pale); border-radius:.5rem; gap:.8rem}
+.search label {font-weight:650; font-size:.9rem}
+input,button {font:inherit; color:inherit; accent-color:var(--pine)}
+input[type=search],button {border:1px solid #9cb5ae; background:white; padding:.32rem .7rem; border-radius:.3rem}
+input[type=search] {flex:1; min-width:0}
+button {cursor:pointer; color:white; background:var(--pine); border-color:var(--pine)}
+button:hover {background:var(--deep)}
+#count {font-size:.84rem; min-width:5em; text-align:right}
+.shelf {display:grid; grid-template-columns:minmax(12rem,17rem) minmax(0,1fr); gap:clamp(1rem,5vw,4rem); margin:2rem auto 4rem}
+aside {position:sticky; top:1.2rem; align-self:start; max-height:calc(100vh - 3rem); overflow:auto}
+#jump {font:inherit; font-size:.9rem; color:var(--deep); background:white; width:100%; border:1px solid var(--rule); border-radius:.35rem; padding:.65rem; margin-bottom:1.1rem}
+aside h2 {font:650 .84rem system-ui; letter-spacing:.14em; margin:0 0 .6rem; color:var(--soft)}
+aside a {display:block; text-decoration:none; padding:.52rem .6rem; border-left:2px solid var(--rule); line-height:1.55; font-size:.9rem}
+aside a:hover,aside a:focus-visible {background:var(--pale); border-color:var(--pine)}
+.part+.part {margin-top:3.2rem}
+.part h2 {margin:0; padding-top:.85rem; border-top:2px solid var(--deep)}
+.chapter h3 {padding:.7rem 0; margin:1.1rem 0 0; border-bottom:1px solid var(--rule); font-size:1.07rem}
+.chapter h3 small {float:right; font:normal .8rem/1.9 system-ui}
+.chapter ol {margin:0; padding:0; list-style:none}
+.chapter li {display:flex; align-items:center; border-bottom:1px solid var(--rule); padding:.12rem .4rem .12rem 0; line-height:1.55}
+.chapter label {display:grid; place-items:center; min-width:2.35rem; min-height:2.6rem; cursor:pointer}
+input[type=checkbox] {width:1rem; height:1rem; cursor:pointer}
+.chapter li:target,.chapter li:hover,.chapter h3:target,.chapter:target h3 {background:var(--pale)}
+.lesson {display:flex; flex:1; gap:.95rem; text-decoration:none; padding:.65rem 0; color:var(--ink)}
+.lesson b,.neighbors b {font:500 .85rem/1.9 var(--mono); color:var(--clay)}
+.key {font-size:.83rem; padding:.6rem .25rem .6rem .9rem; white-space:nowrap}
+.rail {position:sticky; top:0; z-index:2; background:var(--paper); border-bottom:1px solid var(--rule)}
+.rail .wrap {max-width:47rem; font-size:.88rem; padding:.7rem 0; font-weight:600}
+.rail span {margin-right:auto; color:var(--soft); font: .86rem var(--mono)}
+.reading {width:min(43rem,91%); margin:clamp(1.6rem,4vw,3rem) auto 4rem; font-size:clamp(1rem,1.4vw,1.08rem); line-height:1.95}
+article>p:first-child,article>h1+p {font-size:.89em; color:var(--soft)}
+article>h1+p {border-bottom:1px solid var(--rule); padding:0 0 1.1em}
+.reading p {margin:.94em 0}
+.reading strong {color:var(--deep)}
+.reading ul,.reading ol {padding-left:1.6em}
+.reading li+li {margin-top:.5em}
+blockquote {margin:1.25em 0; padding:.1em 1.25em; border-left:3px solid var(--clay); background:#f7f0e6}
+details {padding:.85em 1.15em; margin:1.5rem 0; border:1px solid var(--rule); border-radius:.55rem; background:white}
+summary {cursor:pointer; font-weight:650; color:var(--pine); line-height:1.6; padding:.22em 0}
+summary::marker {color:var(--clay)}
+#premise {background:var(--pale); border-color:#c5ded3}
+#answer {border-top:3px solid var(--clay); padding:1.15em 1.25em}
+#answer>summary {color:var(--clay); font-size:1.07em}
+#answer h1 {font-size:1.3em; margin-top:1.2em}
+#answer h2 {font-size:1.15em}
+#answer details {background:var(--paper)}
+.wide,pre {overflow:auto; overscroll-behavior-inline:contain; margin:1.2em 0}
+table {border-collapse:collapse; width:100%; background:white; font-size:.91em; line-height:1.7}
+td,th {padding:.55em .72em; border:1px solid var(--rule); text-align:left; min-width:4.2em; overflow-wrap:normal}
+th {background:#e3eee7; color:var(--deep)}
+tr:nth-child(even) td {background:#f5f8f6}
+code,pre {font-family:var(--mono); font-variant-ligatures:none; font-size:.9em}
+code {padding:.12em .26em; background:#e8efea; border-radius:.2em}
+pre {background:#f1f4f1; border:1px solid var(--rule); border-radius:.48rem; padding:1em; line-height:1.6; tab-size:4}
+pre code {font:inherit; padding:0; background:none}
+pre.code {background:#133734; color:#f8fbfa; margin-bottom:0}
+pre.output {margin-top:.3rem; background:white}
+pre.code:before,pre.output:before {display:block; margin-bottom:.6rem; font:600 .8rem/1.6 system-ui; color:#a8dfcb; content:"Python　/　在本地 Notebook 中运行"}
+pre.output:before {content:"已保存的输出"; color:var(--pine)}
+img,article svg,details svg {display:block; max-width:100%; height:auto; margin:1.2rem auto}
+math {font-size:1.06em}
+.formula {max-width:100%; overflow-x:auto; overflow-y:hidden; padding-block:.18em}
+.formula.inline {display:inline-block; vertical-align:middle; line-height:normal}
+.formula.display {display:block; padding:.55em 0}
+.formula.display math {min-width:max-content; margin-inline:auto}
+.tools,.neighbors {font-size:.9rem; flex-wrap:wrap}
+#finish {background:var(--pine); color:white; text-decoration:none; padding:.5rem .85rem; border-radius:.35rem}
+.order {margin:1.8rem 0 .75rem; padding-top:1.25rem; border-top:1px solid var(--rule); font-size:.82rem; color:var(--soft)}
+.neighbors {align-items:start}
+.neighbors a {width:47%; font-weight:650; text-decoration:none}
+.neighbors span {display:block; color:var(--soft); font-size:.9em}
+.neighbors a:last-child {text-align:right}
+@media(max-width:800px) {
+  .intro {display:block}
+  #progress {padding:1rem 0 0; border:none}
+  .shelf {display:block; margin-top:1rem}
+  aside {position:static; max-height:none; margin-bottom:1.75rem}
+  aside nav {display:flex; flex-wrap:wrap; gap:.4rem}
+  aside a {border:1px solid var(--rule); border-radius:.4rem; padding:.38rem .5rem; font-size:.8rem}
+  .search label {position:absolute; clip-path:inset(50%)}
+}
+@media(max-width:560px) {
+  :root {font-size:100%}
+  .mast,.mast nav,.rail .wrap {gap:.7rem; font-size:.8rem}
+  .brand {font-size:1.05rem}
+  .brand i,.rail span {display:none}
+  .search {padding:.65rem; gap:.4rem; flex-wrap:wrap}
+  .search input {flex-basis:68%}
+  #count {text-align:left; font-size:.75rem}
+  .lesson {display:block}
+  .lesson b {display:block; line-height:1.4}
+  .chapter h3 small {float:none; margin-left:.5em}
+  details,#answer {padding:.7em}
+  .neighbors a {width:46%}
+  .neighbors b {display:block}
+  pre {padding:.7em; font-size:.85em}
+}
+@media print {
+  header,.rail,aside,.tools,.neighbors,.search,#progress {display:none}
+  .reading,.wrap {width:100%; margin:0}
+  .shelf {display:block}
+  pre {white-space:pre-wrap}
+  h1,h2,h3,summary {break-after:avoid}
+}
+<!--split-->
+"use strict";
+(() => {
+  const byId = id => document.getElementById(id);
+  const list = document.querySelector("main.wrap #list");
+  if (!list) {
+    byId("finish").hidden = false;
+    function reveal() {
+      let id;
+      try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+      const target = byId(id);
+      if (!target) return;
+      for (let el = target; el; el = el.parentElement) {
+        if (el.tagName === "DETAILS") el.open = true;
+      }
+      target.scrollIntoView();
+    }
+    window.addEventListener("hashchange", reveal);
+    window.addEventListener("load", reveal);
+    document.addEventListener("click", event => {
+      const a = event.target.closest("a");
+      if (a && a.hash && a.href === location.href) reveal();
+    });
+    return;
+  }
+
+  // file: 下各个文件可能不共享存储。所有标记只在 index.html 读写。
+  const key = "d2m.reader.v1";
+  const input = byId("query");
+  const rows = [...list.querySelectorAll("li")];
+  const lookup = new Map(rows.map(row => [row.id, row]));
+  let last = "", done = new Set();
+  const unavailable = () => {
+    byId("storage").textContent = "浏览器未开放本地存储，离开目录后进度可能丢失。";
+  };
+  function refresh() {
+    byId("tally").textContent = done.size + " / " + rows.length;
+    document.querySelector("progress").value = done.size;
+    const resume = byId("resume");
+    if (lookup.has(last)) {
+      resume.hidden = false;
+      resume.href = last + ".html";
+      resume.textContent = "上次阅读　" + last + " →";
+    }
+  }
+  function save() {
+    refresh();
+    try { localStorage.setItem(key, JSON.stringify({last, done:[...done]})); }
+    catch { unavailable(); }
+  }
+  function restore() {
+    try {
+      const state = JSON.parse(localStorage.getItem(key) || "{}");
+      if (lookup.has(state.last)) last = state.last;
+      if (Array.isArray(state.done)) done = new Set(state.done.filter(n => lookup.has(n)));
+    } catch { unavailable(); }
+    for (const row of rows) row.querySelector("input").checked = done.has(row.id);
+    refresh();
+  }
+  const norm = s => s.normalize("NFKC").toLowerCase();
+  const search = rows.map(row => {
+    row.querySelector("label").hidden = false;
+    const chapter = row.closest(".chapter");
+    return norm([row.textContent, row.dataset.words, chapter.querySelector("h3").textContent,
+                 chapter.closest(".part").querySelector("h2").textContent].join(" "));
+  });
+  function filter() {
+    const terms = norm(input.value).trim().split(/\s+/);
+    let count = 0;
+    rows.forEach((row, i) => {
+      row.hidden = !terms.every(term => search[i].includes(term));
+      if (!row.hidden) count++;
+    });
+    for (const group of list.querySelectorAll("section")) {
+      group.hidden = !group.querySelector("li:not([hidden])");
+    }
+    byId("empty").hidden = count > 0;
+    byId("count").textContent = "共 " + count + " 节";
+  }
+  function jump() {
+    const id = location.hash.slice(1);
+    if (!id) return;
+    if (id.startsWith("done-") && lookup.has(id.slice(5))) {
+      last = id.slice(5);
+      done.add(last);
+      lookup.get(last).querySelector("input").checked = true;
+      save();
+      location.replace("#" + last);
+      return;
+    }
+    if (lookup.has(id)) { last = id; save(); }
+    const target = byId(id);
+    if (target && target.closest("[hidden]")) { input.value = ""; filter(); }
+    if (target) target.scrollIntoView();
+  }
+  list.addEventListener("change", event => {
+    const box = event.target;
+    const id = box.closest("li").id;
+    if (box.checked) done.add(id); else done.delete(id);
+    save();
+  });
+  list.addEventListener("click", event => {
+    const link = event.target.closest("li a");
+    if (link) { last = link.closest("li").id; save(); }
+  });
+  input.addEventListener("input", filter);
+  const chapters = byId("jump");
+  chapters.hidden = false;
+  chapters.addEventListener("change", () => {
+    if (chapters.value) {
+      input.value = "";
+      filter();
+      location.hash = chapters.value;
+      byId(chapters.value).scrollIntoView();
+      chapters.value = "";
+    }
+  });
+  byId("clear").addEventListener("click", () => { input.value = ""; filter(); input.focus(); });
+  document.querySelector(".search").hidden = byId("progress").hidden = false;
+  window.addEventListener("pageshow", () => { restore(); filter(); });
+  window.addEventListener("hashchange", jump);
+  restore();
+  filter();
+  jump();
+})();
