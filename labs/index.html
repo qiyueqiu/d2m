@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>数学实验室 · 动手学数学</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="labs.js"></script>
+</head>
+<body>
+  <a class="skip" href="#work">跳到当前实验</a>
+  <header>
+    <div class="wrap mast">
+      <a class="brand" href="index.html">
+        <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
+          <rect width="40" height="40" rx="10" fill="#2453ba"/>
+          <path d="M5 28H35M12 6V34" stroke="#b9d7ff" stroke-width="1.5"/>
+          <path d="M5 11Q19 45 34 7" stroke="white" fill="none" stroke-width="3"/>
+          <circle cx="29" cy="17.8" r="3.5" fill="#ffcd65"/>
+        </svg>
+        动手学数学<span>数学实验室</span>
+      </a>
+      <a class="book" href="../LIBRARY.md">全书索引 <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <div class="wrap layout">
+    <aside>
+      <button id="menu" aria-controls="list" aria-expanded="false" hidden>切换实验</button>
+      <nav id="list" aria-label="八个实验">
+        <h2>实验目录</h2>
+        <a href="#00.03.01">截断柱基线</a>
+        <a href="#00.03.02">采样漏峰</a>
+        <a href="#00.03.03">费用交点</a>
+        <a href="#01.03.04">量词换序</a>
+        <a href="#01.04.04">映射与原像</a>
+        <a href="#02.03">单位圆与弧度</a>
+        <a href="#03.01.02">从割线到切线</a>
+        <a href="#03.06">差分误差</a>
+      </nav>
+    </aside>
+    <main id="work" tabindex="-1">
+      <div id="static">
+        <h1>八个纸笔实验</h1>
+        <p>先遮住“核对”，写下预测，再改一个条件。启用 JavaScript 后，可在本页调参数、读图和记录解释。原课链接指向本书的 Notebook 文件。</p>
+        <section id="00.03.01">
+          <h2>截断柱基线与失真</h2>
+          <p>四周平均等候 8、9、10、14 分钟。基线从 0 抬到 6，第四根柱有第一根的几倍高？</p>
+          <details><summary>核对与变式</summary>可见高度各减 6，剩 2、3、4、8 格。柱高比 4，实际比 1.75，放大倍数为 16/7。改成 7，柱高比升至 7。改成 8，第一根高为零，不能再作分母。</details>
+          <a href="../lessons/00-数学起步/00.03.01.ipynb">00.03.01 截断纵轴</a>
+        </section>
+        <section id="00.03.02">
+          <h2>采样漏峰</h2>
+          <p>从 10 时到 16 时，气温 T(t)=18+10/(1+((t−13.2)/0.15)²)，t 以小时计。整点之外再记半点，最高记录会升高吗？</p>
+          <details><summary>核对与变式</summary>平方项最小为零，13 时 12 分达到 28°C。整点和半点里最近的都是 13 时，读到 21.6°C。从 10 时起每 15 分钟记录，最高 27°C。改成每 6 分钟，恰好命中。</details>
+          <a href="../lessons/00-数学起步/00.03.02.ipynb">00.03.02 记录时刻</a>
+        </section>
+        <section id="00.03.03">
+          <h2>费用交点与整数张数</h2>
+          <p>打印 x 张，甲收 12+1.2x 元，乙收 20+0.9x 元。最接近交点的整数张数能让两单同价吗？</p>
+          <details><summary>核对与变式</summary>0.3x=8，交点在 80/3 张。26 张甲省 0.20 元，27 张乙省 0.10 元。甲单价降至 1.10 元，40 张同价。再降至 0.90 元，甲总省 8 元。</details>
+          <a href="../lessons/00-数学起步/00.03.03.ipynb">00.03.03 打印套餐</a>
+        </section>
+        <section id="01.03.04">
+          <h2>量词换序与钥匙矩阵</h2>
+          <p>东、西两门分别能用甲、乙打开，互不通用。逐门选和预先只拿一把，能兑现哪些承诺？</p>
+          <details><summary>核对与变式</summary>按东、西写两行，按甲、乙写两列。两行分别为 10 和 01。每行有 1，但没有全 1 列。若乙也能开东门，第一行改为 11，乙就能通开。</details>
+          <a href="../lessons/01-数学语言/01.03.04.ipynb">01.03.04 选择的次序</a>
+        </section>
+        <section id="01.04.04">
+          <h2>映射与原像</h2>
+          <p>票 1、2、3 分别去海、山、海。查海和湖的所有车票，需要反函数吗？</p>
+          <details><summary>核对与变式</summary>逐票保留目的地在查询集合里的票，得到 {1,3}。单查湖得空集。海有两个来源，湖没有来源，反函数不存在。把票 3 改去湖，三个目的地就都能唯一反查。</details>
+          <a href="../lessons/01-数学语言/01.04.04.ipynb">01.04.04 反查车票</a>
+        </section>
+        <section id="02.03">
+          <h2 id="02.03.02"><span id="02.03.03">单位圆、三角函数与弧度</span></h2>
+          <p>从正东转 120° 和 −240°，落点与走过的弧长都相同吗？</p>
+          <details><summary>核对与变式</summary>两角相差一周，单位圆上都落在 (−1/2, √3/2)。单向走过的弧长为半径乘弧度数的绝对值，后一段是前一段的两倍。转 90° 时横坐标为零，正切无定义。</details>
+          <a href="../lessons/02-高中衔接/02.03.02.ipynb">02.03.02 弧长</a>
+          <a href="../lessons/02-高中衔接/02.03.03.ipynb">02.03.03 单位圆</a>
+        </section>
+        <section id="03.01.02">
+          <h2>从割线到切线</h2>
+          <p>在 y=x² 上，从 (2,4) 横向走 h 厘米，0&lt;|h|≤2。两点靠近时，斜率会随高度差一起趋于零吗？</p>
+          <details><summary>核对与变式</summary>纵差 4h+h²，除以非零的 h 得 4+h。取 ±1 时斜率为 5 和 3，取 ±0.125 时为 4.125 和 3.875。两边都趋于 4。h=0 时原商是 0/0，没有定义。</details>
+          <a href="../lessons/03-单变量微积分/03.01.02.ipynb">03.01.02 两孔的坡度</a>
+        </section>
+        <section id="03.06">
+          <h2 id="03.06.04">差分误差</h2>
+          <p>位置 s(t)=t³ 米，0≤t≤2 秒。用 1 秒前后各 h 秒的位置差除以 2h 估计速度。h 越小，机器结果一定越准吗？</p>
+          <details><summary>核对与变式</summary>展开立方，中心差分得 3+h²，前向差分得 3+3h+h²。h=0.1 时，两者与真值 3 相差 0.01 和 0.31 米/秒。h=10⁻¹⁷ 时常用双精度把 1±h 都存成 1，两个商都变成零。</details>
+          <a href="../lessons/03-单变量微积分/03.06.04.ipynb">03.06.04 浮点差分</a>
+        </section>
+      </div>
+    </main>
+  </div>
+  <footer class="wrap">《动手学数学》 · D2M contributors　<a href="../LICENSE">教材 CC BY-NC-SA 4.0 · 代码 MIT</a></footer>
+</body>
+</html>
