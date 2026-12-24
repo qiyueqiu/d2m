@@ -1,0 +1,22 @@
+《动手学数学》 / Dive into Mathematics (D2M)
+Copyright (c) 2026 D2M contributors
+
+本项目按作品类型分别授权。除另有标注的第三方内容外，以下规则适用。
+
+1. 教材文字、题目、解答、原创图表和教学动画等内容使用 CC BY-NC-SA 4.0。
+   转载或改编时请署名，保留来源及许可链接，说明修改，仅限非商业用途。
+   分享改编作品时须遵守相同方式共享条款。
+   https://creativecommons.org/licenses/by-nc-sa/4.0/
+   完整条款见 LICENSES/CC-BY-NC-SA-4.0.txt。
+
+2. Python、Lean、脚本、示例源代码和工作流使用 MIT 许可。
+   再分发时请保留相应版权和许可声明。完整条款见 LICENSES/MIT.txt。
+
+3. Notebook 按内容区分。说明文字和原创图形属于教材，代码单元及文档中
+   的示例源代码按 MIT 授权。仅使用源代码无需同时采用教材许可。
+   外部素材、数据和商标依各自权利说明处理。引用和外链不改变其授权。
+
+Suggested attribution / 推荐署名
+《动手学数学》D2M contributors, https://github.com/qiyueqiu/d2m
+CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/
+请按实际情况注明章节、版本和改动。
