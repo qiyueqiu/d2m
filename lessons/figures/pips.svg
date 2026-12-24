@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 180" width="560" height="180" role="img" aria-labelledby="t d">
+<title id="t">一轮得分</title>
+<desc id="d">左侧甲有两点，右侧乙有五点，两个数的和为七。</desc>
+<rect width="560" height="180" rx="15" fill="#f7f6ef"/>
+<g fill="#fff" stroke-width="3">
+<rect x="40" y="24" width="104" height="104" rx="18" stroke="#b63d29"/>
+<rect x="230" y="24" width="104" height="104" rx="18" stroke="#225397"/>
+</g>
+<g fill="#b63d29"><circle cx="70" cy="54" r="10"/><circle cx="114" cy="98" r="10"/></g>
+<g fill="#225397"><circle cx="256" cy="50" r="9"/><circle cx="308" cy="102" r="9"/><circle cx="256" cy="102" r="9"/><circle cx="308" cy="50" r="9"/><circle cx="282" cy="76" r="9"/></g>
+<g stroke="#213b39" stroke-width="5" stroke-linecap="round"><path d="M169 76h36m-18-18v36m172-26h34m-34 16h34"/></g>
+<circle cx="473" cy="76" r="52" fill="#155f55"/>
+<g font-family="sans-serif" text-anchor="middle"><text font-size="60" x="473" y="96" fill="white">7</text>
+<g font-size="20" fill="#213b39"><text x="92" y="158">甲 · 2</text><text x="282" y="158">乙 · 5</text><text x="473" y="158">和 · 7</text></g></g></svg>
