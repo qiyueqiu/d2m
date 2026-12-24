@@ -2,12 +2,15 @@
 
 [总体规划](../README.md) · [章级目录](chapters.md) · [学习路线](routes.md) · [教学标准](standards.md) · [首批试读](writing.md) · [社区贡献](../CONTRIBUTING.md)
 
-**规划层面的新增要求已落到具体章、学习路线和审校步骤。** 现有 16 篇、206 章，首轮预算 1086 节。首批八节已提供[试读稿](../BOOK.md)。尚未完成真人试读或独立数学审校。首批不含 Lean 证明。
+**规划层面的新增要求已落到具体章、学习路线和审校步骤。** 现有 16 篇、206 章，首轮预算 1086 节。全书收录进度以[全书稿件索引](../LIBRARY.md)为准。索引只统计配有独立解答的正文。运行结果请查对应版本的核验日志，真人试读和独立数学审校仍待完成。
 
 ## 首批试读稿的技术复核
 
+[试读目录](../BOOK.md)和离线阅读版只含首批八节，未涉及 Lean 证明。
+
 - 4 节纯 Markdown 纸笔 Notebook 已检查文件结构和链接。两枚六面骰子和两袋卡片用完整列举复核。每节都有分离的答案文件。
 - 4 节 Python Notebook 共 11 个代码单元，含留给读者的空白练习。按节重启 Python 内核并比对输出。第 8 节另在新内核中组合学生数据与参考程序，核对两个完整分布及超出容量的次数。
+- **模拟初学者操作**。程序在内存中从第 5 节开始改输入，复现第 6 节漏算端点和第 7 节改输入后未重算的旧值。另从第 8 节提取订单记录，独立复算两店的边缘分布及加人比例（设想 3/9，记录 8/12）。这些检查没有真人参与，无法判断读者是否能独立发现并解释问题。
 - 本地检查采用 Linux、Python 3.12 和 JupyterLab 4。在一次性副本上实测第 5 节改输入、执行与输出变化。Windows 与 macOS 的安装步骤未在对应系统实测。
 - 离线阅读版在 Chromium 的 375 与 1280 像素视口下检查导航、图示、解答、错格提示、清空、36 格完整填入和 11 种目标和。视口模拟不能代替真机和读者测试。阅读版显示保存的 Python 输出，执行需使用 Notebook。
 
@@ -69,9 +72,20 @@
 
 ```sh
 python3 tools/verify_plan.py
-python3 -m unittest tools.test_verify_plan -v
+python3 tools/library.py --check
+python3 -m unittest tools.test_verify_plan tools.test_library tools.test_pilot_reading -v
 python3 tools/verify_plan.py --route R13
 python3 tools/verify_plan.py --route 15.08
 ```
 
-回归测试在内存副本中注入错误，不修改原稿。两项检查都纳入 GitHub Actions。本地链接和锚点按当前文件实时核对，外部网页、真人试读及数学正确性不属于自动检查范围。
+规划和索引回归测试只在内存或临时样稿中注入错误。索引检查核对正文与解答配对、本地链接和索引是否同步，详见[维护说明](library-maintenance.md)。
+
+按[运行准备](../START.md)安装依赖并激活虚拟环境后，依次运行以下命令。
+
+```sh
+python tools/verify_lessons.py
+python tools/build_reader.py --check
+python tools/verify_library.py
+```
+
+GitHub Actions 在核对首批和离线版后，按全书扫描结果重跑首批以外的稿件。每节使用新的 Python 内核，清空原输出后执行，逐个代码单元与保存的输出比较。仅纯 Markdown 稿跳过执行。默认最多三节并行，日志按索引顺序显示。自动检查无法确认外部网页是否有效，也无法替代逐题数学审校与真人试读。

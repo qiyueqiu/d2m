@@ -17,4 +17,6 @@
 
 第 1–4 节可全程用纸笔。也可[下载压缩包](https://github.com/qiyueqiu/d2m/archive/refs/heads/main.zip)，解压后打开 read.html 使用第 3、4 节的互动表格。想先学程序，可以直接从[第 5 节的准备说明](START.md)开始。第 6 节有独立的卡片数据。第 8 节请先留下自己的计算和解释，再看解答。
 
+**读完以后**　本表和离线阅读版只含首批八节。想继续读，请到[全书稿件索引](LIBRARY.md)按章找正文和解答。全书收录进度以该索引为准。
+
 [报告第一次卡住的位置](https://github.com/qiyueqiu/d2m/issues/new?template=reader.md)时，可以写“第几节、哪句话、我原以为它是什么意思”。不用提供个人资料。

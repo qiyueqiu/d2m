@@ -12,7 +12,9 @@
 - **想动手填表**　[下载课程压缩包](https://github.com/qiyueqiu/d2m/archive/refs/heads/main.zip)，解压后用浏览器打开根目录的 `read.html`。第 3 节可逐格核对，第 4 节可以移动代表点数和的斜线。阅读版无需联网，运行 Python 请打开 Notebook。
 - **想给作者一个反馈**　说说第一次停下来的是哪一行，或哪幅图让你改变了预测。欢迎[提交试读体验](https://github.com/qiyueqiu/d2m/issues/new?template=reader.md)。
 
-**进度**　首批 8 节为试读稿，附独立解答。可执行部分已重跑，仍待独立数学审校与真人试读。全书规划 v1.2 共 16 篇，206 章，首轮预算 1086 节。
+**查进度、找下一节**　全书收录进度以[全书稿件索引](LIBRARY.md)为准。按篇、章查找已有正文和独立解答的课程。上面的试读目录和离线阅读版只含首批 8 节。首批已用程序模拟初学者操作，仍待真人试读与独立数学审校。
+
+全书规划 v1.2 共 16 篇，206 章，首轮预算 1086 节。
 
 [查章与先修](docs/chapters.md) · [选学习路线](docs/routes.md) · [教学与审校标准](docs/standards.md) · [核验记录](docs/verification.md)
 

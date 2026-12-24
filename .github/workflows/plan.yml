@@ -15,20 +15,24 @@ jobs:
           persist-credentials: false
       - name: 核对章节、先修、试读顺序与文档链接
         run: python3 tools/verify_plan.py
-      - name: 复算总量、展开路线并回归检查新增要求
-        run: python3 -m unittest tools.test_verify_plan -v
+      - name: 核对全书稿件配对、链接与索引
+        run: python3 tools/library.py --check
+      - name: 规划与索引回归测试、首批纸笔复算和初学者操作模拟
+        run: python3 -m unittest tools.test_verify_plan tools.test_library tools.test_pilot_reading -v
   pilot:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - name: 安装试读环境
+      - name: 安装课程核验环境
         run: |
           python3 -m venv .venv
           .venv/bin/python -m pip install -r requirements.txt
-      - name: 清空并逐本重跑，核对参考程序与离线阅读版
+      - name: 从头重跑首批八节中的编程课，核对参考程序与离线阅读版
         run: |
           .venv/bin/python tools/verify_lessons.py
           .venv/bin/python tools/build_reader.py --check
+      - name: 在独立内核中重跑首批以外的全部编程稿件
+        run: .venv/bin/python tools/verify_library.py
