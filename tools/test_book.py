@@ -231,6 +231,10 @@ $$\frac{1}{2}$$
         self.assertEqual(menu.count("href="), len(headings))
         self.assertEqual(options.count("<option"), len(chapters))
         self.assertEqual(len(re.findall('class="lesson"', index)), len(entries))
+        self.assertEqual(index.count('class="unit"'), len(chapters))
+        self.assertEqual(index.count('class="checkpoint"'), len(chapters))
+        self.assertIn('<a href="#04.05">04.05 ', index)
+        self.assertIn('<a href="04.07.05.html">末节迁移题</a>', index)
         self.assertNotIn("<script>", index)
 
 

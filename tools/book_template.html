@@ -132,6 +132,9 @@ aside a:hover,aside a:focus-visible {background:var(--pale); border-color:var(--
 .part h2 {margin:0; padding-top:.85rem; border-top:2px solid var(--deep)}
 .chapter h3 {padding:.7rem 0; margin:1.1rem 0 0; border-bottom:1px solid var(--rule); font-size:1.07rem}
 .chapter h3 small {float:right; font:normal .8rem/1.9 system-ui}
+.unit,.checkpoint {font-size:.89rem; line-height:1.7; color:var(--soft); padding:.65rem 0}
+.unit p,.checkpoint {margin:0}
+.unit strong {color:var(--deep)}
 .chapter ol {margin:0; padding:0; list-style:none}
 .chapter li {display:flex; align-items:center; border-bottom:1px solid var(--rule); padding:.12rem .4rem .12rem 0; line-height:1.55}
 .chapter label {display:grid; place-items:center; min-width:2.35rem; min-height:2.6rem; cursor:pointer}
@@ -281,7 +284,7 @@ math {font-size:1.06em}
   const search = rows.map(row => {
     row.querySelector("label").hidden = false;
     const chapter = row.closest(".chapter");
-    return norm([row.textContent, row.dataset.words, chapter.querySelector("h3").textContent,
+    return norm([row.textContent, row.dataset.words, chapter.querySelector("h3").textContent, chapter.querySelector(".unit p").textContent,
                  chapter.closest(".part").querySelector("h2").textContent].join(" "));
   });
   function filter() {

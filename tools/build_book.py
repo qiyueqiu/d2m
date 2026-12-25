@@ -123,7 +123,7 @@ SVG_ATTR = set("""viewbox role aria-label width height x y x1 x2 y1 y2 cx cy r r
                   text-anchor font-size font-family font-weight stroke-width stroke-dasharray
                   stroke-linecap stroke-linejoin fill stroke opacity transform""".split())
 VOID = {"br", "hr", "img", "col"}
-PROJECT_LINKS = {"read.html", "labs/index.html", "LICENSE"}
+PROJECT_LINKS = {"read.html", "labs/index.html", "labs/geometry/index.html", "LICENSE"}
 IMAGES = {".svg", ".png", ".jpg", ".jpeg", ".gif", ".webp"}
 COLOR = re.compile(r"#[a-fA-F0-9]{3,8}|[a-zA-Z]+")
 
@@ -186,6 +186,8 @@ def rewrite(root, source, url, routes, image=False):
     if name == "LIBRARY.md":
         return "index.html" + fragment(anchor or routes[source][0].removesuffix(".html"))
     if path.name == "README.md" and path.parts[0] == "lessons":
+        if path.parent == Path("lessons"):
+            return "index.html"
         key = path.parent.name.split("-", 1)[0]
         return "index.html" + fragment("part-" + key if len(key) == 2 else key)
     check(name in PROJECT_LINKS or path.suffix.lower() in {".md", ".txt", ".csv", ".pdf", ".lean"},
@@ -362,8 +364,15 @@ def catalog(headings, chapters, groups, entries):
         for key in keys:
             chapter = chapters[key]
             options.append(f'<option value="{key}">{key}　{escape(chapter.title)}</option>')
+            goal = escape(chapter.goal)
+            prior = " · ".join(
+                f'<a href="#{req}">{req} {escape(chapters[req].title)}</a>'
+                if groups[req] else escape(chapters[req].title) for req in chapter.requires)
+            last = groups[key][-1].number
             contents.append(f'<section class="chapter" id="{key}"><h3>{key}　{escape(chapter.title)}'
-                            f'<small>{len(groups[key])} / {chapter.size}</small></h3><ol>')
+                            f'<small>{len(groups[key])} / {chapter.size}</small></h3>'
+                            f'<div class="unit"><p><strong>目标</strong>　{goal}。</p>'
+                            f'<p><strong>先修</strong>　{prior or "纸笔即可起步。"}</p></div><ol>')
             for row in groups[key]:
                 num = row.number
                 contents.append(
@@ -372,7 +381,8 @@ def catalog(headings, chapters, groups, entries):
                     f'<input type="checkbox" aria-label="已读 {num}"></label>'
                     f'<a class="lesson" href="{num}.html"><b>{num}</b>{escape(row.title)}</a>'
                     f'<a class="key" href="{num}.html#answer" aria-label="{num} 解答">解答</a></li>')
-            contents.append("</ol></section>")
+            contents.append(f'</ol><p class="checkpoint">单元自测　合上解答，独立完成'
+                            f'<a href="{last}.html">末节迁移题</a>，再用自己的话说明本单元的结论和适用条件。</p></section>')
         contents.append("</section>")
     return "".join(menu), "".join(options), "\n".join(contents)
 
