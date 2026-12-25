@@ -55,10 +55,14 @@ def answer_for(path):
     return path.parents[3] / "answers" / path.parent.parent.name / path.parent.name / (path.stem + ".md")
 
 
-def check_name(path):
-    check(not re.match(r"^\d", path.name) and re.search(r"[\u3400-\u9fff]", path.stem)
-          and not re.search(r'[\s<>:"/\\|?*%#()\[\]]', path.stem),
-          f"请使用无编号的中文课题名 {path.name}")
+def check_name(path, key):
+    """核对用于排序的节号，返回不含节号的课题名供查重。"""
+    number, sep, title = path.stem.partition("-")
+    check(sep and number == key, f"{path.name} 文件名应以节号 {key}- 开头")
+    check(not re.match(r"^\d", title) and re.search(r"[\u3400-\u9fff]", title)
+          and not re.search(r'[\s<>:"/\\|?*%#()\[\]]', title),
+          f"节号后请保留中文课题名 {path.name}")
+    return title
 
 
 def notebooks(root):
@@ -76,16 +80,16 @@ def inventory(root, chapters):
     books, titles = {}, set()
     for path in notebooks(root):
         check(not path.is_symlink() and path.resolve().is_relative_to(root), f"链接越界 {path}")
-        check_name(path)
         key = lesson_id(path)
+        title = check_name(path, key)
         check(key not in books, f"节号重复 {path} 与 {books.get(key)}")
         chapter, seq = key.rsplit(".", 1)
         check(chapter in chapters and 1 <= int(seq) <= chapters[chapter].size,
               f"节号超出章级规划 {key}")
         check(path.parent == root / "lessons" / unit_path(chapter, chapters),
               f"篇目录或学习单元与课号不符 {path}")
-        check(path.stem.casefold() not in titles, f"课题文件名重复 {path.name}")
-        titles.add(path.stem.casefold())
+        check(title.casefold() not in titles, f"课题文件名重复 {path.name}")
+        titles.add(title.casefold())
         books[key] = path
     solutions = {p for p in (root / "answers").rglob("*.md")
                  if not any(x.startswith(".") for x in p.relative_to(root).parts)}
@@ -281,7 +285,7 @@ def study_guides(headings, chapters, groups):
     units = [k for k in chapters if groups[k]]
     overview = ["# 按学习单元选课", "",
                 "[全书索引](../LIBRARY.md) · [按目标选路线](../docs/routes.md) · [解答目录](../answers/README.md)", "",
-                "文件夹按篇号、章号排序。每章是一个学习单元。进入单元后，按目录中的节号读，"
+                "每章是一个学习单元。文件夹和 Notebook 按名称升序排列就是全书课序。可以按节号打开文件，"
                 "或在正文末尾点“下一课”。例如 04.07.03 表示 04 篇第 7 章第 3 节。", ""]
     answers = ["# 全书解答目录", "", "[返回课程](../lessons/README.md)", "",
                "先独立作答，再按篇、章、节核对推理。每节解答旁都有返回原题的链接。", ""]

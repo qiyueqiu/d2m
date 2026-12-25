@@ -41,13 +41,13 @@ class BookTest(unittest.TestCase):
     def add_lesson(self, number, text, extra=(), solution="核对 4。"):
         cells = [{"cell_type": "markdown", "source": [f"# 测试 {number}\n\n", text]},
                  *extra, {"cell_type": "markdown",
-                          "source": f"[核对](../../../answers/00-数学起步/00.01-学习诊断与数学问题/示例-{number[-2:]}.md) · [目录](../../../LIBRARY.md)"}]
-        path = self.folder / f"示例-{number[-2:]}.ipynb"
+                          "source": f"[核对](../../../answers/00-数学起步/00.01-学习诊断与数学问题/{number}-示例-{number[-2:]}.md) · [目录](../../../LIBRARY.md)"}]
+        path = self.folder / f"{number}-示例-{number[-2:]}.ipynb"
         path.write_text(json.dumps({"nbformat": 4, "metadata":{"d2m_id":number}, "cells": cells}), "utf8")
-        answer = self.root / f"answers/00-数学起步/00.01-学习诊断与数学问题/示例-{number[-2:]}.md"
+        answer = self.root / f"answers/00-数学起步/00.01-学习诊断与数学问题/{number}-示例-{number[-2:]}.md"
         answer.parent.mkdir(parents=True, exist_ok=True)
         answer.write_text(f"# 测试 {number}\n\n{solution}\n\n"
-                          f"[返回本节](../../../lessons/00-数学起步/00.01-学习诊断与数学问题/示例-{number[-2:]}.ipynb)", "utf8")
+                          f"[返回本节](../../../lessons/00-数学起步/00.01-学习诊断与数学问题/{number}-示例-{number[-2:]}.ipynb)", "utf8")
 
     def build(self, jobs=1):
         with redirect_stdout(StringIO()) as report:
@@ -65,8 +65,8 @@ class BookTest(unittest.TestCase):
             {"cell_type": "raw", "source": "<iframe>原样</iframe>"},
             {"cell_type": "markdown", "source": "**继续推导**\n\n</details>\n\n"
              "![两枚骰子](../../figures/pips.svg)\n\n[实验](../../../labs/index.html#00.01.01)\n\n"
-             "[试读](../../../read.html#s1)\n\n[相邻](示例-03.ipynb#说明)\n\n"
-             "[另一份解答](../../../answers/00-数学起步/00.01-学习诊断与数学问题/示例-03.md#证明)"}]
+             "[试读](../../../read.html#s1)\n\n[相邻](00.01.03-示例-03.ipynb#说明)\n\n"
+             "[另一份解答](../../../answers/00-数学起步/00.01-学习诊断与数学问题/00.01.03-示例-03.md#证明)"}]
         self.add_lesson(self.number, r"""<details open onclick="bad()">
 <summary>题设 0</summary>
 
@@ -159,7 +159,7 @@ $$\frac{1}{2}$$
                 self.assertIn(error, str(ctx.exception))
                 self.assertEqual(before, self.page.read_bytes())
         self.add_lesson(self.number, "正文", solution="第二行。\n\n" + r"$\brokencommand{x}$")
-        with self.assertRaisesRegex(ValueError, r"answers/.*/示例-01\.md"):
+        with self.assertRaisesRegex(ValueError, r"answers/.*/00\.01\.01-示例-01\.md"):
             self.build()
 
     def test_recheck_svg_even_with_cached_markdown(self):
