@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def snippets(number):
-    path, = (ROOT / "lessons").glob(f"*/{number}.ipynb")
+    path, = (ROOT / "lessons").glob(f"*/{number}-*.ipynb")
     book = json.loads(path.read_text(encoding="utf8"))
     return ["".join(cell["source"]) for cell in book["cells"] if cell["cell_type"] == "code"]
 

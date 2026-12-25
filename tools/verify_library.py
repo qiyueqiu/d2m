@@ -53,9 +53,9 @@ def verify_one(path, save):
 def check_lesson(path, save):
     # 只跨进程传递结果和报错文本，避免内核异常无法反序列化而中断其他节。
     try:
-        return path.stem, verify_one(path, save), None
+        return library.lesson_id(path), verify_one(path, save), None
     except Exception as exc:
-        return path.stem, None, f"{type(exc).__name__}　{exc}"
+        return library.lesson_id(path), None, f"{type(exc).__name__}　{exc}"
 
 
 def results(paths, save, jobs):

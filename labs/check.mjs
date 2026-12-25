@@ -149,7 +149,7 @@ assert.doesNotMatch(html,/(?:href|src)="(?:https?:|\/\/)/i);
 assert.doesNotMatch(file('style.css'),/@import|url\s*\(|animation\s*:/i);
 const ids = Array.from(html.matchAll(/ id="([^"]+)"/g), m=>m[1]);
 assert.equal(ids.length,new Set(ids).size);
-const lessons=Array.from(html.matchAll(/href="(\.\.\/lessons\/[^"]+\/(\d\d\.\d\d\.\d\d)\.ipynb)"/g));
+const lessons=Array.from(html.matchAll(/href="(\.\.\/lessons\/[^"]+\/(\d\d\.\d\d\.\d\d)-[^"/]+\.ipynb)"/g));
 assert.equal(new Set(lessons.map(m=>m[2])).size,9);
 for(const [,path,id] of lessons) {
   const notebook=JSON.parse(file(path));

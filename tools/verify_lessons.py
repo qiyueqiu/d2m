@@ -19,7 +19,7 @@ def lessons():
     plan = (ROOT / "docs/writing.md").read_text(encoding="utf8")
     paths = [ROOT / link for link in re.findall(r'\]\((lessons/[^)]+\.ipynb)\)', index)]
     expected = re.findall(r'^\| \d+ \| (\d\d\.\d\d\.\d\d) \|', plan, re.M)
-    if [p.stem for p in paths] != expected or len(paths) != 8:
+    if [p.stem.partition("-")[0] for p in paths] != expected or len(paths) != 8:
         raise ValueError("目录与首批试读计划不一致")
     return paths
 

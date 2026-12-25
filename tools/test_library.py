@@ -51,8 +51,8 @@ class CatalogTest(unittest.TestCase):
             for seq in range(1, chapter.size + 1):
                 number = f"{key}.{seq:02}"
                 groups[key].append(library.Lesson(
-                    number, "测试", Path(f"lessons/{key[:2]}-测试/{number}.ipynb"),
-                    Path(f"answers/{number}.md")))
+                    number, "测试", Path(f"lessons/{key[:2]}-测试/{number}-示例-练习.ipynb"),
+                    Path(f"answers/{number}-示例-练习.md")))
         summary, text = library.render(headings, chapters, groups)
         self.assertEqual(summary, "收录 1086 / 1086 节，涉及 206 / 206 章")
         self.assertEqual(text.count(".ipynb)"), 1086)
@@ -72,12 +72,12 @@ class LibraryTest(unittest.TestCase):
         self.plan = self.root / "docs/chapters.md"
         self.plan.write_bytes((library.ROOT / "docs/chapters.md").read_bytes())
         self.index = self.root / "LIBRARY.md"
-        self.book = self.root / "lessons/00-测试/00.01.01.ipynb"
-        self.answer = self.root / "answers/00.01.01.md"
+        self.book = self.root / "lessons/00-测试/00.01.01-示例-练习.ipynb"
+        self.answer = self.root / "answers/00.01.01-示例-练习.md"
         self.book.parent.mkdir(parents=True)
         self.answer.parent.mkdir()
-        self.markdown = "00.01.01\n# 示例 [A]\n\n计算 1 + 1。\n[答](../../answers/00.01.01.md)"
-        self.solution = "# 解答\n\n2\n[返回](../lessons/00-测试/00.01.01.ipynb)"
+        self.markdown = "00.01.01\n# 示例 [A]\n\n计算 1 + 1。\n[答](../../answers/00.01.01-示例-练习.md)"
+        self.solution = "# 解答\n\n2\n[返回](../lessons/00-测试/00.01.01-示例-练习.ipynb)"
         self.write_book(self.markdown)
         self.answer.write_text(self.solution, encoding="utf8")
 
@@ -123,7 +123,7 @@ class LibraryTest(unittest.TestCase):
             self.command("--check", "--require-chapter", "00.01")
         with self.assertRaisesRegex(ValueError, "未知章号"):
             self.command("--check", "--require-chapter", "99.01")
-        self.write_book(self.markdown.replace("示例", "新标题"))
+        self.write_book(self.markdown.replace("# 示例", "# 新标题"))
         with self.assertRaisesRegex(ValueError, "过期"):
             self.command("--check")
         self.assertEqual(self.index.read_bytes(), expected)
@@ -134,17 +134,17 @@ class LibraryTest(unittest.TestCase):
 
     def test_bad_number_or_unplanned_chapter(self):
         for key in ("00.1.01", "00.01.00", "00.01.04", "00.99.01", "16.01.01"):
-            path = self.answer.with_name(key + ".md")
+            path = self.answer.with_name(key + "-示例-练习.md")
             path.touch()
             with self.subTest(key=key), self.assertRaisesRegex(ValueError, "节号"):
                 self.command("--check")
             path.unlink()
 
     def test_sparse_chapter_counts_only_existing_pairs(self):
-        new_book = self.book.with_name("00.01.03.ipynb")
+        new_book = self.book.with_name("00.01.03-示例-练习.ipynb")
         new_book.write_text(self.book.read_text("utf8").replace("00.01.01", "00.01.03"),
                             encoding="utf8")
-        self.answer.with_name("00.01.03.md").write_text(
+        self.answer.with_name("00.01.03-示例-练习.md").write_text(
             self.solution.replace("00.01.01", "00.01.03"), encoding="utf8")
         self.command("--write")
         self.command("--check")
@@ -164,6 +164,20 @@ class LibraryTest(unittest.TestCase):
         self.book.unlink()
         with self.assertRaisesRegex(ValueError, "篇目录"):
             self.command("--write")
+
+    def test_meaningful_title_and_matched_stem(self):
+        self.assertEqual(library.lesson_id(self.book), "00.01.01")
+        for bad in ("00.01.01", "00.01.01--课题", "00.01.01-数学-", "00.01.01-数学-123"):
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "节号-主题-标题"):
+                library.lesson_id(Path(bad + ".ipynb"))
+        self.answer.rename(self.answer.with_name("00.01.01-示例-另一题.md"))
+        with self.assertRaisesRegex(ValueError, "文件名须一致"):
+            self.command("--check")
+
+    def test_duplicate_solution_number(self):
+        self.answer.with_name("00.01.01-示例-同号.md").touch()
+        with self.assertRaisesRegex(ValueError, "解答节号重复"):
+            self.command("--check")
 
     def test_orphans(self):
         self.answer.unlink()
@@ -194,7 +208,7 @@ class LibraryTest(unittest.TestCase):
             with self.subTest(value=value), self.assertRaisesRegex(ValueError, self.answer.name):
                 self.command("--write")
         self.answer.write_text(self.solution, encoding="utf8")
-        wrong = self.markdown.replace("../../answers/00.01.01.md", "../../docs/chapters.md")
+        wrong = self.markdown.replace("../../answers/00.01.01-示例-练习.md", "../../docs/chapters.md")
         for source in (wrong, self.markdown[:-1]):
             self.write_book(source)
             with self.assertRaisesRegex(ValueError, "缺少指向"):
@@ -206,7 +220,7 @@ class LibraryTest(unittest.TestCase):
             with self.subTest(line=line), self.assertRaisesRegex(ValueError, "标注节号"):
                 self.command("--write")
         self.write_book("# 标题\n\n00.01.01　·　数学先修 00.01.02\n\n"
-                        "回看 00.01.02。\n[答](../../answers/00.01.01.md)")
+                        "回看 00.01.02。\n[答](../../answers/00.01.01-示例-练习.md)")
         self.command("--write")
         self.answer.write_text(self.solution.replace("# 解答", "# 00.01.02 解答"), "utf8")
         with self.assertRaisesRegex(ValueError, "标注节号"):
@@ -215,7 +229,7 @@ class LibraryTest(unittest.TestCase):
     def test_standalone_metadata_and_examples_do_not_make_a_draft(self):
         for example in ("", "```python\nprint(1)\n````", "~~~\n内容\n~~~~", "\t文字"):
             self.write_book("# 标题\n\n00.01.01　·　数学先修 无\n\n" + example +
-                            "\n\n[解答](../../answers/00.01.01.md)")
+                            "\n\n[解答](../../answers/00.01.01-示例-练习.md)")
             with self.subTest(example=example), self.assertRaisesRegex(ValueError, "缺少正文内容"):
                 self.command("--write")
 
@@ -223,19 +237,19 @@ class LibraryTest(unittest.TestCase):
         start = "# 标题\n\n00.01.01　·　数学先修 无\n\n## 计算\n"
         for body in ("", "待补。", "**TODO！**", "待写……", "TBD.", "待补充。", "<!-- 有字 -->",
                      "![题图](../../docs/chapters.md)", "[答][a]", "![题图][a]", "[a][]", "[a]",
-                     '<a href="../../answers/00.01.01.md">查看解答</a>', "    示例"):
-            self.write_book(start + body + "\n\n[a]: ../../answers/00.01.01.md (答案)\n"
-                            "[答](../../answers/00.01.01.md)")
+                     '<a href="../../answers/00.01.01-示例-练习.md">查看解答</a>', "    示例"):
+            self.write_book(start + body + "\n\n[a]: ../../answers/00.01.01-示例-练习.md (答案)\n"
+                            "[答](../../answers/00.01.01-示例-练习.md)")
             with self.subTest(body=body), self.assertRaisesRegex(ValueError, "缺少正文内容"):
                 self.command("--write")
-        self.answer.write_text("# 解答\n[返回][a]\n\n[a]: ../lessons/00-测试/00.01.01.ipynb", "utf8")
+        self.answer.write_text("# 解答\n[返回][a]\n\n[a]: ../lessons/00-测试/00.01.01-示例-练习.ipynb", "utf8")
         self.write_book(self.markdown)
         with self.assertRaisesRegex(ValueError, "缺少正文内容"):
             self.command("--write")
 
     def test_reference_only_and_short_mathematical_answers(self):
         for content in ("[答][a]", "[答][a]\n待补。", "![图][a]", "[a]"):
-            self.write_book("# 标题\n\n" + content + "\n\n[a]: ../../answers/00.01.01.md")
+            self.write_book("# 标题\n\n" + content + "\n\n[a]: ../../answers/00.01.01-示例-练习.md")
             with self.subTest(content=content), self.assertRaisesRegex(ValueError, "缺少正文内容"):
                 self.command("--write")
         self.write_book(self.markdown)
@@ -245,7 +259,7 @@ class LibraryTest(unittest.TestCase):
                 self.command("--write")
 
     def test_real_link_required_and_supported_link_forms(self):
-        target = "../../answers/00.01.01.md"
+        target = "../../answers/00.01.01-示例-练习.md"
         start = "# 标题\n\n正文。\n"
         for link in (f"[答]({target} (说明))", f"<a href={target}>答</a>",
                      f"[答][A]\n\n[a]: {target}", f"[答][]\n\n[答]: <{target}>",
@@ -280,7 +294,7 @@ class LibraryTest(unittest.TestCase):
                     self.command("--write")
 
     def test_broken_local_references(self):
-        for bad in ("[上一节](00.01.02.ipynb)", "![图](../figures/lost.svg)",
+        for bad in ("[上一节](00.01.02-示例-练习.ipynb)", "![图](../figures/lost.svg)",
                     '[下一节]: missing%20file.md#abc', '<a href="lost.md">链接</a>'):
             self.write_book(self.markdown + "\n" + bad)
             with self.subTest(link=bad), self.assertRaisesRegex(ValueError, "本地链接"):

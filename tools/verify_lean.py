@@ -36,7 +36,7 @@ def compare(number, text):
     require(not re.search(r"(?m)^\s*(?:axiom|opaque)\s|\b(?:sorry|admit|sorryAx)\b", text),
             f"Chapter{number} 存在占位或新增公理")
     for key, segment in zip(sections, segments[2::2], strict=True):
-        file, = (ROOT / "lessons").glob(f"14-*/{key}.ipynb")
+        file, = (ROOT / "lessons").glob(f"14-*/{key}-*.ipynb")
         cells = json.loads(file.read_text(encoding="utf8"))["cells"]
         body = "\n".join("".join(c["source"]) for c in cells if c["cell_type"] == "markdown")
         blocks = re.findall(r"^```lean\s*\n(.*?)^```", body, re.S | re.M)

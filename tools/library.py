@@ -28,6 +28,18 @@ class Lesson:
     answer: Path
 
 
+def lesson_id(path):
+    """节号定位课程，文件名中的主题和标题供人阅读。"""
+    number, _, label = path.stem.partition("-")
+    topic, _, title = label.partition("-")
+    check(re.fullmatch(LESSON, number) and topic and title
+          and re.search(r"[a-zA-Z\u3400-\u9fff]", topic)
+          and re.search(r"[a-zA-Z\u3400-\u9fff]", title)
+          and not re.search(r'[\s<>:"/\\|?*%#()\[\]]', label),
+          f"需要节号-主题-标题格式的文件名 {path.name}")
+    return number
+
+
 def inventory(root, chapters):
     """先检查全部文件名和配对，避免同号稿件被字典覆盖。"""
     lessons = root / "lessons"
@@ -43,12 +55,15 @@ def inventory(root, chapters):
             check(folder.suffix != ".ipynb", f"正文应放入篇目录 {folder}")
             continue
         for path in sorted(folder.glob("*.ipynb")):
-            key = path.stem
+            key = lesson_id(path)
             check(key not in books, f"节号重复 {path} 与 {books.get(key)}")
             books[key] = path
-    solutions = {p.stem: p for p in answers.glob("*.md")}
+    solutions = {}
+    for path in answers.glob("*.md"):
+        key = lesson_id(path)
+        check(key not in solutions, f"解答节号重复 {key}")
+        solutions[key] = path
     for key in sorted(books.keys() | solutions.keys()):
-        check(re.fullmatch(LESSON, key), f"节号格式错误 {key}")
         chapter, seq = key.rsplit(".", 1)
         check(chapter in chapters and 1 <= int(seq) <= chapters[chapter].size,
               f"节号超出章级规划 {key}")
@@ -56,6 +71,7 @@ def inventory(root, chapters):
         check(key in solutions, f"正文缺少解答 {key}")
         book, answer = books[key], solutions[key]
         check(book.parent.name.split("-", 1)[0] == key[:2], f"篇目录与节号不符 {book}")
+        check(book.stem == answer.stem, f"{key} 正文和解答的文件名须一致")
         for path in (book, answer):
             check(not path.is_symlink() and path.is_file(), f"需要普通文件 {path}")
         yield key, book, answer
@@ -105,13 +121,13 @@ _NUMBER = re.compile(rf"(?<![0-9.]){LESSON}(?![0-9.])")
 def _body(path, text, heading):
     if heading:
         number = _NUMBER.search(text[:heading.end()])
-        check(not number or number[0] == path.stem, f"{path} 标注节号与文件名不符")
+        check(not number or number[0] == lesson_id(path), f"{path} 标注节号与文件名不符")
         text = text[heading.end():]
     # 只查标题后第一条非空行。正文中的跨节引用不属于节号标注。
     first, _, rest = text.lstrip().partition("\n")
     metadata = _METADATA.match(first.replace("**", "").replace("`", "").strip())
     if metadata:
-        check(metadata[1] == path.stem, f"{path} 标注节号与文件名不符")
+        check(metadata[1] == lesson_id(path), f"{path} 标注节号与文件名不符")
         text = rest
     return text
 
