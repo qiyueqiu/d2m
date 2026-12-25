@@ -105,7 +105,10 @@ class LibraryTest(unittest.TestCase):
         self.assertEqual({p:after[p] for p in before}, before)
         self.assertEqual(set(after)-set(before), {self.index, self.book.parent / "README.md",
                                                   self.book.parents[1] / "README.md",
-                                                  self.root / "lessons/README.md"})
+                                                  self.root / "lessons/README.md",
+                                                  self.answer.parent / "README.md",
+                                                  self.answer.parents[1] / "README.md",
+                                                  self.root / "answers/README.md"})
         text = self.index.read_text("utf8")
         self.assertIn(r"示例 \[A\]", text)
         self.assertIn("1 / 17 | 1 / 77", text)
@@ -113,6 +116,21 @@ class LibraryTest(unittest.TestCase):
         self.assertIn("15.16 从玩家到设计者与研究者（0 / 10 节）", text)
         chapters = verify_plan.catalog(self.plan.read_text("utf8"))[1]
         self.assertEqual(verify_plan.check_documents({self.index: text}, chapters), 19)
+
+    def test_restore_missing_unit_guide_and_mirrored_answers(self):
+        self.write_book(self.markdown + "\n\n[目录](README.md)")
+        self.command("--write")
+        for parent in (self.book.parent, self.answer.parent):
+            guide = parent / "README.md"
+            self.assertIn("| 00.01.01 |", guide.read_text("utf8"))
+            guide.unlink()
+            with self.assertRaises(ValueError):
+                self.command("--check")
+            self.command("--write")
+            self.command("--check")
+        self.write_book(self.markdown + "\n\n[缺失](../../未知/README.md)")
+        with self.assertRaisesRegex(ValueError, "链接失效"):
+            self.command("--write")
 
     def test_freshness_and_optional_chapter_requirement(self):
         with self.assertRaisesRegex(ValueError, "缺失"):

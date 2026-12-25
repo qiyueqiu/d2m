@@ -89,6 +89,9 @@ def inventory(root, chapters):
         books[key] = path
     solutions = {p for p in (root / "answers").rglob("*.md")
                  if not any(x.startswith(".") for x in p.relative_to(root).parts)}
+    for book in books.values():
+        for folder in answer_for(book).parents[:3]:
+            solutions.discard(folder / "README.md")
     for key, book in sorted(books.items()):
         answer = answer_for(book)
         check(answer in solutions, f"正文缺少解答 {book}")
@@ -158,7 +161,7 @@ def _reference_key(label):
     return " ".join(label.split()).casefold()
 
 
-def _check_links(root, path, text, counterpart):
+def _check_links(root, path, text, counterpart, generated):
     # 定义中的路径也要核验，但孤立定义和图片不算可点击的回链。
     references = {}
     found = False
@@ -176,7 +179,7 @@ def _check_links(root, path, text, counterpart):
         local = Path(unquote(url.path))
         target = (path.parent / local).resolve()
         check(not local.is_absolute() and target.is_relative_to(root)
-              and (target == root / "LIBRARY.md" or target.is_file()),
+              and (target == root / "LIBRARY.md" or target in generated or target.is_file()),
               f"{path} 本地链接失效或越界 {link}")
         if definition:
             references.setdefault(key, target)
@@ -191,12 +194,12 @@ def _check_links(root, path, text, counterpart):
     return found, references
 
 
-def check_text(root, path, source, counterpart, key):
+def check_text(root, path, source, counterpart, key, generated=()):
     text = FENCE.sub("", source)
     heading = HEADING.search(text)
     body = _body(path, text, heading, key)
     body = re.sub(r"^#{1,6}[ \t]+.*$", "", body, flags=re.M)
-    found, references = _check_links(root, path, INLINE.sub("", text), counterpart)
+    found, references = _check_links(root, path, INLINE.sub("", text), counterpart, generated)
 
     def strip_reference(match):
         if match[3] is not None or _reference_key(match[2]) in references:
@@ -214,13 +217,20 @@ def check_text(root, path, source, counterpart, key):
     return INLINE.sub(r"\2", heading[1]).strip() if heading else ""
 
 
-def scan(root):
+def scan(root, *, rebuild=False):
     headings, chapters = catalog((root / "docs/chapters.md").read_text(encoding="utf8"))
     groups = {key: [] for key in chapters}
-    for key, book, answer in inventory(root, chapters):
-        title = check_text(root, book, notebook_text(book), answer, key)
+    pairs = list(inventory(root, chapters))
+    generated = set()
+    if rebuild:
+        # 只允许正在重建的目录页暂时缺失，其他链接照常检查。
+        for _, book, answer in pairs:
+            for path in (book, answer):
+                generated.update(folder / "README.md" for folder in path.parents[:3])
+    for key, book, answer in pairs:
+        title = check_text(root, book, notebook_text(book), answer, key, generated)
         check(title, f"{book} 缺少一级标题")
-        check_text(root, answer, answer.read_text(encoding="utf8"), book, key)
+        check_text(root, answer, answer.read_text(encoding="utf8"), book, key, generated)
         groups[key[:5]].append(Lesson(key, title, book.relative_to(root), answer.relative_to(root)))
     return headings, chapters, groups
 
@@ -268,43 +278,64 @@ def render(headings, chapters, groups):
 
 def study_guides(headings, chapters, groups):
     """Build unit pages for the actual folders, including cross-part prerequisites."""
-    overview = ["# 按学习单元选课", "", "[全书索引](../LIBRARY.md) · [按目标选路线](../docs/routes.md)", "",
-                "每篇下有独立的学习单元。按这里的先后顺序打开，也可以根据单元自测跳读。", ""]
+    units = [k for k in chapters if groups[k]]
+    overview = ["# 按学习单元选课", "",
+                "[全书索引](../LIBRARY.md) · [按目标选路线](../docs/routes.md) · [解答目录](../answers/README.md)", "",
+                "文件夹按篇号、章号排序。每章是一个学习单元。进入单元后，按目录中的节号读，"
+                "或在正文末尾点“下一课”。例如 04.07.03 表示 04 篇第 7 章第 3 节。", ""]
+    answers = ["# 全书解答目录", "", "[返回课程](../lessons/README.md)", "",
+               "先独立作答，再按篇、章、节核对推理。每节解答旁都有返回原题的链接。", ""]
     for part, title, _ in headings:
-        folder = Path("lessons") / (part + "-" + PART_NAMES[int(part)])
-        keys = [k for k in chapters if k.startswith(part + ".") and groups[k]]
+        folder = Path(part + "-" + PART_NAMES[int(part)])
+        keys = [k for k in units if k.startswith(part + ".")]
         if not keys:
             continue
-        overview.append(f"- [{part}　{title}]({folder.name}/README.md) · {len(keys)} 个单元")
-        part_page = [f"# {title}", "", "[各篇入口](../README.md) · [全书索引](../../LIBRARY.md)", "",
+        entry = f"- [{part}　{title}]({folder}/README.md) · {len(keys)} 个单元"
+        overview.append(entry)
+        answers.append(entry)
+        part_page = [f"# {part}　{title}", "",
+                     f"[各篇入口](../README.md) · [本篇解答](../../answers/{folder}/README.md) · [全书索引](../../LIBRARY.md)", "",
                      "按学习顺序排列。选中单元名查看先修内容、课程和自测任务。", ""]
-        for i, key in enumerate(keys):
+        part_answers = [f"# {part}　{title} · 解答", "",
+                        f"[解答目录](../README.md) · [本篇课程](../../lessons/{folder}/README.md)", ""]
+        for key in keys:
             chapter = chapters[key]
-            name = unit_path(key, chapters).name
-            part_page.append(f"- [{key}　{chapter.title}]({name}/README.md) · {len(groups[key])} 节")
-            part_page.extend([f"  {chapter.goal}。", ""])
-            prior = " · ".join(f"[{chapters[k].title}](../../{unit_path(k, chapters)}/README.md)"
+            unit = unit_path(key, chapters)
+            entry = f"- [{key}　{chapter.title}]({unit.name}/README.md) · {len(groups[key])} 节"
+            part_page.extend([entry, f"  {chapter.goal}。", ""])
+            part_answers.append(entry)
+            prior = " · ".join(f"[{k} {chapters[k].title}](../../{unit_path(k, chapters)}/README.md)"
                                if groups[k] else chapters[k].title for k in chapter.requires)
-            page = [f"# {chapter.title}", "", f"[{title}](../README.md) · [按学习单元选课](../../README.md)", "",
+            page = [f"# {key}　{chapter.title}", "",
+                    f"[{title}](../README.md) · [按学习单元选课](../../README.md) · [本单元解答](../../../answers/{unit}/README.md)", "",
                     f"**本单元目标**　{chapter.goal}。", "",
                     f"**先修回顾**　{prior or '从这里开始，只需要纸笔。'}", "",
-                    "## 建议学习顺序", ""]
-            for order, row in enumerate(groups[key], 1):
-                page.append(f"{order}. [{label(row.title)}]({row.notebook.name}) · "
-                            f"[解答](../../../{destination(row.answer)})")
+                    "## 建议学习顺序", "", "| 节号 | 课题 | 练习 |", "|---|---|---|"]
+            solutions = [f"# {key}　{chapter.title} · 解答", "",
+                         f"[本篇解答](../README.md) · [单元目录与自测](../../../lessons/{unit}/README.md)", "",
+                         "| 节号 | 解答 | 课题 |", "|---|---|---|"]
+            for row in groups[key]:
+                page.append(f"| {row.number} | [{label(row.title)}]({row.notebook.name}) | "
+                            f"[解答](../../../{destination(row.answer)}) |")
+                solutions.append(f"| {row.number} | [{label(row.title)}]({row.answer.name}) | "
+                                 f"[回原题](../../../{destination(row.notebook)}) |")
             last = groups[key][-1]
             page.extend(["", "## 离开单元前", "",
                          f"先合上解答，独立完成[最后一课]({last.notebook.name})的迁移任务，再试着{chapter.goal}。"
                          "能解释依据、举出一个条件改变后的例子，就可以继续。", ""])
+            i = units.index(key)
             links = []
             for pos, caption in [(i-1, "上一单元"), (i+1, "下一单元")]:
-                if 0 <= pos < len(keys):
-                    other = keys[pos]
-                    links.append(f"[{caption} · {chapters[other].title}](../{unit_path(other, chapters).name}/README.md)")
+                if 0 <= pos < len(units):
+                    other = units[pos]
+                    links.append(f"[{caption} · {other} {chapters[other].title}](../../{unit_path(other, chapters)}/README.md)")
             page.append(" · ".join(links))
-            yield folder / name / "README.md", "\n".join(page).rstrip() + "\n"
-        yield folder / "README.md", "\n".join(part_page).rstrip() + "\n"
+            yield "lessons" / unit / "README.md", "\n".join(page).rstrip() + "\n"
+            yield "answers" / unit / "README.md", "\n".join(solutions) + "\n"
+        yield "lessons" / folder / "README.md", "\n".join(part_page).rstrip() + "\n"
+        yield "answers" / folder / "README.md", "\n".join(part_answers) + "\n"
     yield Path("lessons/README.md"), "\n".join(overview) + "\n"
+    yield Path("answers/README.md"), "\n".join(answers) + "\n"
 
 
 def main(argv=None, root=ROOT):
@@ -316,7 +347,7 @@ def main(argv=None, root=ROOT):
                         help="额外要求指定章已收齐，可重复使用")
     args = parser.parse_args(argv)
     root = root.resolve()
-    headings, chapters, groups = scan(root)
+    headings, chapters, groups = scan(root, rebuild=args.write)
     for key in args.require_chapter:
         check(key in chapters, f"未知章号 {key}")
         missing = sorted({f"{key}.{i:02}" for i in range(1, chapters[key].size + 1)}

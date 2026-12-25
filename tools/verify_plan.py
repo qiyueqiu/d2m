@@ -215,7 +215,8 @@ def main():
     readme = ROOT / "README.md"
     docs = ROOT / "docs"
     files = {path: path.read_text(encoding="utf8")
-             for path in [*ROOT.glob("*.md"), *docs.glob("*.md"), *(ROOT / "lessons").rglob("README.md")]}
+             for path in [*ROOT.glob("*.md"), *docs.glob("*.md"), *(ROOT / "lessons").rglob("README.md"),
+                          *(ROOT / "answers").rglob("README.md")]}
     headings, chapters = catalog(files[docs / "chapters.md"])
     index = re.findall(r"^\| \[(\d\d) (.*?)\]\(docs/chapters.md#p\1\) \| (\d+) \|$",
                        files[readme], re.M)
