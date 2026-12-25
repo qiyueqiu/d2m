@@ -184,7 +184,10 @@ def rewrite(root, source, url, routes, image=False):
             page = ""
         return page + fragment(anchor or default)
     if name == "LIBRARY.md":
-        return "index.html" + fragment(anchor or library.lesson_id(source))
+        return "index.html" + fragment(anchor or routes[source][0].removesuffix(".html"))
+    if path.name == "README.md" and path.parts[0] == "lessons":
+        key = path.parent.name.split("-", 1)[0]
+        return "index.html" + fragment("part-" + key if len(key) == 2 else key)
     check(name in PROJECT_LINKS or path.suffix.lower() in {".md", ".txt", ".csv", ".pdf", ".lean"},
           f"不支持的本地目标 {url}")
     return relative(path) + fragment(anchor)

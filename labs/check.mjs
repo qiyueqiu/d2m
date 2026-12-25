@@ -149,14 +149,15 @@ assert.doesNotMatch(html,/(?:href|src)="(?:https?:|\/\/)/i);
 assert.doesNotMatch(file('style.css'),/@import|url\s*\(|animation\s*:/i);
 const ids = Array.from(html.matchAll(/ id="([^"]+)"/g), m=>m[1]);
 assert.equal(ids.length,new Set(ids).size);
-const lessons=Array.from(html.matchAll(/href="(\.\.\/lessons\/[^"]+\/(\d\d\.\d\d\.\d\d)-[^"/]+\.ipynb)"/g));
-assert.equal(new Set(lessons.map(m=>m[2])).size,9);
-for(const [,path,id] of lessons) {
+const lessons=Array.from(html.matchAll(/href="(\.\.\/lessons\/[^"]+\.ipynb)"/g), m=>m[1]);
+assert.equal(new Set(lessons).size,9);
+for(const path of lessons) {
   const notebook=JSON.parse(file(path));
+  const id=notebook.metadata.d2m_id;
   assert.ok(notebook.cells.length);
   assert.ok(ids.includes(id));
   assert.ok(readme.includes(']('+path+')') && readme.includes('](index.html#'+id+')'));
-  const reverse='../../labs/index.html#'+id;
+  const reverse='../../../labs/index.html#'+id;
   assert.ok(readme.includes(reverse));
   assert.equal(new URL(reverse,new URL(path,import.meta.url)).href,new URL('index.html#'+id,import.meta.url).href);
 }

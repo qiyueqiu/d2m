@@ -11,6 +11,11 @@ import nbformat
 from traitlets.config import Config
 from nbclient import NotebookClient
 
+if __package__:
+    from . import library
+else:
+    import library
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -19,7 +24,7 @@ def lessons():
     plan = (ROOT / "docs/writing.md").read_text(encoding="utf8")
     paths = [ROOT / link for link in re.findall(r'\]\((lessons/[^)]+\.ipynb)\)', index)]
     expected = re.findall(r'^\| \d+ \| (\d\d\.\d\d\.\d\d) \|', plan, re.M)
-    if [p.stem.partition("-")[0] for p in paths] != expected or len(paths) != 8:
+    if [library.lesson_id(p) for p in paths] != expected or len(paths) != 8:
         raise ValueError("目录与首批试读计划不一致")
     return paths
 
@@ -55,7 +60,7 @@ def verify(save):
         nbformat.validate(book)
         source = "\n".join(c.source for c in book.cells if c.cell_type == "markdown")
         check_links(path, source)
-        answer = ROOT / "answers" / (path.stem + ".md")
+        answer = library.answer_for(path)
         solution = answer.read_text(encoding="utf8")
         check_links(answer, solution)
         if answer.name not in source or path.name not in solution:

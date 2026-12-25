@@ -32,8 +32,8 @@ class BookTest(unittest.TestCase):
         (self.root / "read.html").write_text('<p id="s1">保留试读</p>', "utf8")
         (self.root / "LIBRARY.md").write_text("不得更新", "utf8")
         (self.root / "answers").mkdir()
-        self.folder = self.root / "lessons/00-演示"
-        self.folder.mkdir()
+        self.folder = self.root / "lessons/00-数学起步/00.01-学习诊断与数学问题"
+        self.folder.mkdir(parents=True)
         self.number = "00.01.01"
         self.add_lesson(self.number, "计算 $x^2$。")
         self.page = self.out / "00.01.01.html"
@@ -41,12 +41,13 @@ class BookTest(unittest.TestCase):
     def add_lesson(self, number, text, extra=(), solution="核对 4。"):
         cells = [{"cell_type": "markdown", "source": [f"# 测试 {number}\n\n", text]},
                  *extra, {"cell_type": "markdown",
-                          "source": f"[核对](../../answers/{number}-示例-练习.md) · [目录](../../LIBRARY.md)"}]
-        path = self.folder / f"{number}-示例-练习.ipynb"
-        path.write_text(json.dumps({"nbformat": 4, "cells": cells}), "utf8")
-        answer = self.root / f"answers/{number}-示例-练习.md"
+                          "source": f"[核对](../../../answers/00-数学起步/00.01-学习诊断与数学问题/示例-{number[-2:]}.md) · [目录](../../../LIBRARY.md)"}]
+        path = self.folder / f"示例-{number[-2:]}.ipynb"
+        path.write_text(json.dumps({"nbformat": 4, "metadata":{"d2m_id":number}, "cells": cells}), "utf8")
+        answer = self.root / f"answers/00-数学起步/00.01-学习诊断与数学问题/示例-{number[-2:]}.md"
+        answer.parent.mkdir(parents=True, exist_ok=True)
         answer.write_text(f"# 测试 {number}\n\n{solution}\n\n"
-                          f"[返回本节](../lessons/00-演示/{number}-示例-练习.ipynb)", "utf8")
+                          f"[返回本节](../../../lessons/00-数学起步/00.01-学习诊断与数学问题/示例-{number[-2:]}.ipynb)", "utf8")
 
     def build(self, jobs=1):
         with redirect_stdout(StringIO()) as report:
@@ -63,9 +64,9 @@ class BookTest(unittest.TestCase):
                                                            "application/javascript": "evil()"}}]},
             {"cell_type": "raw", "source": "<iframe>原样</iframe>"},
             {"cell_type": "markdown", "source": "**继续推导**\n\n</details>\n\n"
-             "![两枚骰子](../figures/pips.svg)\n\n[实验](../../labs/index.html#00.01.01)\n\n"
-             "[试读](../../read.html#s1)\n\n[相邻](00.01.03-示例-练习.ipynb#说明)\n\n"
-             "[另一份解答](../../answers/00.01.03-示例-练习.md#证明)"}]
+             "![两枚骰子](../../figures/pips.svg)\n\n[实验](../../../labs/index.html#00.01.01)\n\n"
+             "[试读](../../../read.html#s1)\n\n[相邻](示例-03.ipynb#说明)\n\n"
+             "[另一份解答](../../../answers/00-数学起步/00.01-学习诊断与数学问题/示例-03.md#证明)"}]
         self.add_lesson(self.number, r"""<details open onclick="bad()">
 <summary>题设 0</summary>
 
@@ -109,7 +110,7 @@ $$\frac{1}{2}$$
         proof = self.root / "lean/Chapter01.lean"
         proof.parent.mkdir()
         proof.write_text("example : True := trivial", encoding="utf8")
-        self.add_lesson(self.number, "核对数学陈述。[证明源码](../../lean/Chapter01.lean)")
+        self.add_lesson(self.number, "核对数学陈述。[证明源码](../../../lean/Chapter01.lean)")
         self.build()
         self.assertIn('href="../lean/Chapter01.lean"', self.page.read_text("utf8"))
 
@@ -122,8 +123,8 @@ $$\frac{1}{2}$$
 
 [去试读][去]
 
-[去]: ../../read.html#s1
-""", solution="推导。\n\n[去实验室][去]\n\n[去]: ../labs/index.html#00.01.01")
+[去]: ../../../read.html#s1
+""", solution="推导。\n\n[去实验室][去]\n\n[去]: ../../../labs/index.html#00.01.01")
         self.build()
         page = self.page.read_text("utf8")
         self.assertIn('<svg viewBox="0 0 40 20">', page)
@@ -140,7 +141,7 @@ $$\frac{1}{2}$$
                      '<details><summary>未闭合</summary>\n\n**测试**'):
             with self.subTest(text=text):
                 self.add_lesson(self.number, "先读正文。\n\n" + text)
-                with self.assertRaisesRegex(ValueError, r"00\.01\.01-示例-练习\.ipynb"):
+                with self.assertRaisesRegex(ValueError, r"示例-01\.ipynb"):
                     self.build()
                 self.assertFalse(self.page.exists())
 
@@ -149,20 +150,20 @@ $$\frac{1}{2}$$
         before = self.page.read_bytes()
         for text, error in [(r"看 $\unknownop{x}$", "unknownop"),
                             ("看 $a+b", "未解析的公式"),
-                            ("看[实验](../../labs/index.html#不存在)", "锚点失效")]:
+                            ("看[实验](../../../labs/index.html#不存在)", "锚点失效")]:
             with self.subTest(text=text):
                 self.add_lesson(self.number, text)
                 with self.assertRaises(ValueError) as ctx:
                     self.build()
-                self.assertIn("00.01.01-示例-练习.ipynb 第 1 单元", str(ctx.exception))
+                self.assertIn("示例-01.ipynb 第 1 单元", str(ctx.exception))
                 self.assertIn(error, str(ctx.exception))
                 self.assertEqual(before, self.page.read_bytes())
         self.add_lesson(self.number, "正文", solution="第二行。\n\n" + r"$\brokencommand{x}$")
-        with self.assertRaisesRegex(ValueError, r"answers/00\.01\.01-示例-练习\.md"):
+        with self.assertRaisesRegex(ValueError, r"answers/.*/示例-01\.md"):
             self.build()
 
     def test_recheck_svg_even_with_cached_markdown(self):
-        self.add_lesson(self.number, "读图。\n\n![图](../figures/pips.svg)")
+        self.add_lesson(self.number, "读图。\n\n![图](../../figures/pips.svg)")
         self.build()
         self.assertIn('src="../lessons/figures/pips.svg"', self.page.read_text("utf8"))
         image = self.root / "lessons/figures/pips.svg"

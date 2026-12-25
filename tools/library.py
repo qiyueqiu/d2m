@@ -28,53 +28,75 @@ class Lesson:
     answer: Path
 
 
+PART_NAMES = (
+    "数学起步", "数学语言", "高中衔接", "单变量微积分", "线性代数", "多变量微积分",
+    "离散数学", "概率统计", "微分方程", "计算物理", "数学贯通", "数值与优化",
+    "综合实践", "研究型数学", "形式化数学", "游戏数学",
+)
+
+
+def unit_path(key, chapters):
+    return Path(key[:2] + "-" + PART_NAMES[int(key[:2])]) / (key + "-" + chapters[key].title.replace(" ", ""))
+
+
 def lesson_id(path):
-    """节号定位课程，文件名中的主题和标题供人阅读。"""
-    number, _, label = path.stem.partition("-")
-    topic, _, title = label.partition("-")
-    check(re.fullmatch(LESSON, number) and topic and title
-          and re.search(r"[a-zA-Z\u3400-\u9fff]", topic)
-          and re.search(r"[a-zA-Z\u3400-\u9fff]", title)
-          and not re.search(r'[\s<>:"/\\|?*%#()\[\]]', label),
-          f"需要节号-主题-标题格式的文件名 {path.name}")
+    """Read the stable course identifier without deriving it from a display title."""
+    try:
+        data = json.loads(path.read_text(encoding="utf8"))
+        number = data.get("metadata", {}).get("d2m_id")
+    except (ValueError, AttributeError) as exc:
+        raise ValueError(f"{path.name} 不是合法的 Notebook") from exc
+    check(isinstance(number, str) and re.fullmatch(LESSON, number),
+          f"{path.name} 缺少合法的 metadata.d2m_id 节号")
     return number
 
 
+def answer_for(path):
+    return path.parents[3] / "answers" / path.parent.parent.name / path.parent.name / (path.stem + ".md")
+
+
+def check_name(path):
+    check(not re.match(r"^\d", path.name) and re.search(r"[\u3400-\u9fff]", path.stem)
+          and not re.search(r'[\s<>:"/\\|?*%#()\[\]]', path.stem),
+          f"请使用无编号的中文课题名 {path.name}")
+
+
+def notebooks(root):
+    for path in sorted((root / "lessons").rglob("*.ipynb")):
+        if any(part.startswith(".") for part in path.relative_to(root).parts):
+            continue
+        yield path
+
+
 def inventory(root, chapters):
-    """先检查全部文件名和配对，避免同号稿件被字典覆盖。"""
-    lessons = root / "lessons"
-    answers = root / "answers"
-    for folder in (lessons, answers):
+    """The syllabus sets the order. Answers mirror the reader-facing paths."""
+    for name in ("lessons", "answers"):
+        folder = root / name
         check(not folder.is_symlink() and folder.is_dir(), f"缺少目录或目录为链接 {folder}")
-    books = {}
-    for folder in sorted(lessons.iterdir()):
-        if folder.name.startswith("."):
-            continue
-        check(not folder.is_symlink(), f"篇目录不能为链接 {folder}")
-        if not folder.is_dir():
-            check(folder.suffix != ".ipynb", f"正文应放入篇目录 {folder}")
-            continue
-        for path in sorted(folder.glob("*.ipynb")):
-            key = lesson_id(path)
-            check(key not in books, f"节号重复 {path} 与 {books.get(key)}")
-            books[key] = path
-    solutions = {}
-    for path in answers.glob("*.md"):
+    books, titles = {}, set()
+    for path in notebooks(root):
+        check(not path.is_symlink() and path.resolve().is_relative_to(root), f"链接越界 {path}")
+        check_name(path)
         key = lesson_id(path)
-        check(key not in solutions, f"解答节号重复 {key}")
-        solutions[key] = path
-    for key in sorted(books.keys() | solutions.keys()):
+        check(key not in books, f"节号重复 {path} 与 {books.get(key)}")
         chapter, seq = key.rsplit(".", 1)
         check(chapter in chapters and 1 <= int(seq) <= chapters[chapter].size,
               f"节号超出章级规划 {key}")
-        check(key in books, f"解答缺少正文 {key}")
-        check(key in solutions, f"正文缺少解答 {key}")
-        book, answer = books[key], solutions[key]
-        check(book.parent.name.split("-", 1)[0] == key[:2], f"篇目录与节号不符 {book}")
-        check(book.stem == answer.stem, f"{key} 正文和解答的文件名须一致")
-        for path in (book, answer):
-            check(not path.is_symlink() and path.is_file(), f"需要普通文件 {path}")
+        check(path.parent == root / "lessons" / unit_path(chapter, chapters),
+              f"篇目录或学习单元与课号不符 {path}")
+        check(path.stem.casefold() not in titles, f"课题文件名重复 {path.name}")
+        titles.add(path.stem.casefold())
+        books[key] = path
+    solutions = {p for p in (root / "answers").rglob("*.md")
+                 if not any(x.startswith(".") for x in p.relative_to(root).parts)}
+    for key, book in sorted(books.items()):
+        answer = answer_for(book)
+        check(answer in solutions, f"正文缺少解答 {book}")
+        check(not answer.is_symlink() and answer.resolve().is_relative_to(root),
+              f"需要普通文件 {answer}")
+        solutions.remove(answer)
         yield key, book, answer
+    check(not solutions, f"解答缺少正文 {sorted(solutions)[:1]}")
 
 
 def notebook_text(path):
@@ -118,16 +140,16 @@ _METADATA = re.compile(
 _NUMBER = re.compile(rf"(?<![0-9.]){LESSON}(?![0-9.])")
 
 
-def _body(path, text, heading):
+def _body(path, text, heading, key):
     if heading:
         number = _NUMBER.search(text[:heading.end()])
-        check(not number or number[0] == lesson_id(path), f"{path} 标注节号与文件名不符")
+        check(not number or number[0] == key, f"{path} 标注节号与元数据不符")
         text = text[heading.end():]
     # 只查标题后第一条非空行。正文中的跨节引用不属于节号标注。
     first, _, rest = text.lstrip().partition("\n")
     metadata = _METADATA.match(first.replace("**", "").replace("`", "").strip())
     if metadata:
-        check(metadata[1] == lesson_id(path), f"{path} 标注节号与文件名不符")
+        check(metadata[1] == key, f"{path} 标注节号与元数据不符")
         text = rest
     return text
 
@@ -169,10 +191,10 @@ def _check_links(root, path, text, counterpart):
     return found, references
 
 
-def check_text(root, path, source, counterpart):
+def check_text(root, path, source, counterpart, key):
     text = FENCE.sub("", source)
     heading = HEADING.search(text)
-    body = _body(path, text, heading)
+    body = _body(path, text, heading, key)
     body = re.sub(r"^#{1,6}[ \t]+.*$", "", body, flags=re.M)
     found, references = _check_links(root, path, INLINE.sub("", text), counterpart)
 
@@ -196,9 +218,9 @@ def scan(root):
     headings, chapters = catalog((root / "docs/chapters.md").read_text(encoding="utf8"))
     groups = {key: [] for key in chapters}
     for key, book, answer in inventory(root, chapters):
-        title = check_text(root, book, notebook_text(book), answer)
+        title = check_text(root, book, notebook_text(book), answer, key)
         check(title, f"{book} 缺少一级标题")
-        check_text(root, answer, answer.read_text(encoding="utf8"), book)
+        check_text(root, answer, answer.read_text(encoding="utf8"), book, key)
         groups[key[:5]].append(Lesson(key, title, book.relative_to(root), answer.relative_to(root)))
     return headings, chapters, groups
 
@@ -244,6 +266,47 @@ def render(headings, chapters, groups):
     return summary, "\n".join(lines + detail) + "\n"
 
 
+def study_guides(headings, chapters, groups):
+    """Build unit pages for the actual folders, including cross-part prerequisites."""
+    overview = ["# 按学习单元选课", "", "[全书索引](../LIBRARY.md) · [按目标选路线](../docs/routes.md)", "",
+                "每篇下有独立的学习单元。按这里的先后顺序打开，也可以根据单元自测跳读。", ""]
+    for part, title, _ in headings:
+        folder = Path("lessons") / (part + "-" + PART_NAMES[int(part)])
+        keys = [k for k in chapters if k.startswith(part + ".") and groups[k]]
+        if not keys:
+            continue
+        overview.append(f"- [{part}　{title}]({folder.name}/README.md) · {len(keys)} 个单元")
+        part_page = [f"# {title}", "", "[各篇入口](../README.md) · [全书索引](../../LIBRARY.md)", "",
+                     "按学习顺序排列。选中单元名查看先修内容、课程和自测任务。", ""]
+        for i, key in enumerate(keys):
+            chapter = chapters[key]
+            name = unit_path(key, chapters).name
+            part_page.append(f"- [{key}　{chapter.title}]({name}/README.md) · {len(groups[key])} 节")
+            part_page.extend([f"  {chapter.goal}。", ""])
+            prior = " · ".join(f"[{chapters[k].title}](../../{unit_path(k, chapters)}/README.md)"
+                               if groups[k] else chapters[k].title for k in chapter.requires)
+            page = [f"# {chapter.title}", "", f"[{title}](../README.md) · [按学习单元选课](../../README.md)", "",
+                    f"**本单元目标**　{chapter.goal}。", "",
+                    f"**先修回顾**　{prior or '从这里开始，只需要纸笔。'}", "",
+                    "## 建议学习顺序", ""]
+            for order, row in enumerate(groups[key], 1):
+                page.append(f"{order}. [{label(row.title)}]({row.notebook.name}) · "
+                            f"[解答](../../../{destination(row.answer)})")
+            last = groups[key][-1]
+            page.extend(["", "## 离开单元前", "",
+                         f"先合上解答，独立完成[最后一课]({last.notebook.name})的迁移任务，再试着{chapter.goal}。"
+                         "能解释依据、举出一个条件改变后的例子，就可以继续。", ""])
+            links = []
+            for pos, caption in [(i-1, "上一单元"), (i+1, "下一单元")]:
+                if 0 <= pos < len(keys):
+                    other = keys[pos]
+                    links.append(f"[{caption} · {chapters[other].title}](../{unit_path(other, chapters).name}/README.md)")
+            page.append(" · ".join(links))
+            yield folder / name / "README.md", "\n".join(page).rstrip() + "\n"
+        yield folder / "README.md", "\n".join(part_page).rstrip() + "\n"
+    yield Path("lessons/README.md"), "\n".join(overview) + "\n"
+
+
 def main(argv=None, root=ROOT):
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
@@ -260,6 +323,14 @@ def main(argv=None, root=ROOT):
                          - {row.number for row in groups[key]})
         check(not missing, f"{key} 缺稿 {'、'.join(missing)}")
     summary, content = render(headings, chapters, groups)
+    for relative, guide in study_guides(headings, chapters, groups):
+        file = root / relative
+        check(not file.is_symlink() and file.resolve().is_relative_to(root), f"目录页路径异常 {relative}")
+        if args.write:
+            file.write_text(guide, encoding="utf8")
+        else:
+            check(file.is_file() and file.read_text(encoding="utf8") == guide,
+                  f"索引缺失或过期 {relative}，请运行 python3 tools/library.py --write")
     index = root / "LIBRARY.md"
     check(not index.is_symlink(), "LIBRARY.md 不能为链接")
     if args.write:

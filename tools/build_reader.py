@@ -6,7 +6,7 @@ import sys
 
 from markdown_it import MarkdownIt
 import nbformat
-from verify_lessons import ROOT, lessons
+from verify_lessons import ROOT, lessons, library
 
 md = MarkdownIt("commonmark", {"html": True}).enable("table")
 
@@ -14,10 +14,10 @@ md = MarkdownIt("commonmark", {"html": True}).enable("table")
 def render(source):
     html = md.render(source)
     html = html.replace("<table>", '<div class="scroll"><table>').replace("</table>", "</table></div>")
-    html = html.replace('href="../../START.md"', 'href="#start"')
+    html = html.replace('href="../../../START.md"', 'href="#start"')
     for file in (ROOT / "lessons/figures").glob("*.svg"):
         data = b64encode(file.read_bytes()).decode()
-        html = html.replace(f'../figures/{file.name}', f'data:image/svg+xml;base64,{data}')
+        html = html.replace(f'../../figures/{file.name}', f'data:image/svg+xml;base64,{data}')
     return html
 
 
@@ -42,7 +42,7 @@ def build():
                     if output.output_type != "stream" or output.name != "stdout":
                         raise ValueError(f"请为 {path.name} 添加对应的渲染方式")
                     parts.append(f'<pre class="out">{escape(output.text.rstrip())}</pre>')
-        answer = (ROOT / "answers" / f"{path.stem}.md").read_text(encoding="utf8")
+        answer = library.answer_for(path).read_text(encoding="utf8")
         content = answer.split("\n", 1)[1].split("[返回本节]")[0]
         parts.append('<details class="answer"><summary>完成后，核对本节解答</summary>'
                      + render(content) + '</details>')

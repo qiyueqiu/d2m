@@ -8,12 +8,14 @@ from itertools import product
 import json
 from pathlib import Path
 import unittest
+from tools import library
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def snippets(number):
-    path, = (ROOT / "lessons").glob(f"*/{number}-*.ipynb")
+    path, = (p for p in (ROOT / "lessons").glob(f"*/{number[:5]}-*/*.ipynb")
+             if library.lesson_id(p) == number)
     book = json.loads(path.read_text(encoding="utf8"))
     return ["".join(cell["source"]) for cell in book["cells"] if cell["cell_type"] == "code"]
 

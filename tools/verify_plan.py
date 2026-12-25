@@ -15,6 +15,7 @@ class Chapter:
     title: str
     size: int
     requires: tuple[str, ...]
+    goal: str
 
 
 def check(condition, message):
@@ -45,7 +46,7 @@ def catalog(source):
                 # 出版顺序必须是拓扑序，同时排除未知节点、自环和跨章循环。
                 check(dep in chapters, f"{key} 先修 {dep} 缺失、倒置或成环")
             check(int(size) > 0 and len(goal) >= 8, f"{key} 节数或学习成果异常")
-            chapters[key] = Chapter(title, int(size), requires)
+            chapters[key] = Chapter(title, int(size), requires, goal)
             total += int(size)
         check(rows and total == int(budget), f"{name} 章内合计 {total} 与预算 {budget} 不符")
     check(len({c.title for c in chapters.values()}) == len(chapters), "存在重复章名")
@@ -214,7 +215,7 @@ def main():
     readme = ROOT / "README.md"
     docs = ROOT / "docs"
     files = {path: path.read_text(encoding="utf8")
-             for path in [*ROOT.glob("*.md"), *docs.glob("*.md")]}
+             for path in [*ROOT.glob("*.md"), *docs.glob("*.md"), *(ROOT / "lessons").rglob("README.md")]}
     headings, chapters = catalog(files[docs / "chapters.md"])
     index = re.findall(r"^\| \[(\d\d) (.*?)\]\(docs/chapters.md#p\1\) \| (\d+) \|$",
                        files[readme], re.M)

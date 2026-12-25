@@ -7,6 +7,11 @@ from pathlib import Path
 import re
 import subprocess
 
+if __package__:
+    from . import library
+else:
+    import library
+
 ROOT = Path(__file__).resolve().parents[1]
 ALLOWED = {"Classical.choice", "propext", "Quot.sound"}
 DECLARATION = re.compile(r"^theorem\s+(\S+)", re.M)
@@ -36,7 +41,8 @@ def compare(number, text):
     require(not re.search(r"(?m)^\s*(?:axiom|opaque)\s|\b(?:sorry|admit|sorryAx)\b", text),
             f"Chapter{number} 存在占位或新增公理")
     for key, segment in zip(sections, segments[2::2], strict=True):
-        file, = (ROOT / "lessons").glob(f"14-*/{key}-*.ipynb")
+        file, = (p for p in (ROOT / "lessons").glob(f"14-*/{key[:5]}-*/*.ipynb")
+                 if library.lesson_id(p) == key)
         cells = json.loads(file.read_text(encoding="utf8"))["cells"]
         body = "\n".join("".join(c["source"]) for c in cells if c["cell_type"] == "markdown")
         blocks = re.findall(r"^```lean\s*\n(.*?)^```", body, re.S | re.M)

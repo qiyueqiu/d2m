@@ -16,7 +16,10 @@ jobs:
       - name: 核对章节、先修、试读顺序与文档链接
         run: python3 tools/verify_plan.py
       - name: 核对全书稿件配对、链接与索引
-        run: python3 tools/library.py --check
+        run: |
+          python3 tools/library.py --check
+          python3 tools/navigation.py
+          python3 tools/verify_lean.py --static
       - name: 规划与索引回归测试、首批纸笔复算和初学者操作模拟
         run: python3 -m unittest tools.test_verify_plan tools.test_library tools.test_pilot_reading -v
       - name: 核对交互实验数值与原课路径
