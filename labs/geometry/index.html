@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>矩阵几何 · 动手学数学</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="lab.js"></script>
+</head>
+<body>
+<a class="skip" href="#work">跳到当前实验</a>
+<header><div class="wrap mast">
+  <a class="brand" href="../index.html">← 数学实验室<span>矩阵几何</span></a>
+  <a class="book" href="../../lessons/04-线性代数/README.md">线性代数目录 ↗</a>
+</div></header>
+<div class="wrap layout">
+  <aside>
+    <button id="menu" aria-controls="list" aria-expanded="false" hidden>切换实验</button>
+    <nav id="list" aria-label="矩阵几何实验">
+      <h2>按问题选实验</h2>
+      <a href="#04.01.05">方程组的三个视角</a>
+      <a href="#04.09.01">行列式与方向</a>
+      <a href="#04.07.03">投影与最短残差</a>
+      <a href="#04.08.01">最小二乘</a>
+      <a href="#04.10.01">特征方向</a>
+      <a href="#04.13.01">圆变椭圆与降秩</a>
+    </nav>
+    <p class="tip">先在纸上猜，再改一个量。用鼠标或手指拖动图中的把手，也能按 Tab 选中把手后用方向键移动。</p>
+  </aside>
+  <main id="work" tabindex="-1">
+    <div id="static">
+      <h1>六个矩阵几何实验</h1>
+      <p>启用 JavaScript 就能在图上拖动。也可以直接用方格纸完成下面的实验。</p>
+      <section id="04.01.05"><h2>三种视角</h2><p>画 3x + y = 7 与 x + 2y = 5。把交点的坐标当作两支箭头 (3,1) 和 (1,2) 的系数。合起来到哪里？</p>
+        <details><summary>核对</summary>交点是 (1.8,1.6)。两箭头分别乘这两个数相加得到 (7,5)，这也正是矩阵将交点送到的位置。</details></section>
+      <section id="04.09.01"><h2>行列式与方向</h2><p>以 (2,1) 和 (2,h) 为邻边画平行四边形。h 依次取 3、1、−1。</p>
+        <details><summary>核对</summary>有向面积 2h−2 依次为 4、0、−4。经过压扁的一刻，面积重新增加，朝向反转。</details></section>
+      <section id="04.07.03"><h2>投影与最短残差</h2><p>沿 a = (2,1) 走几步最接近 b = (3,4)？把步长加倍再画一遍。</p>
+        <details><summary>核对</summary>所需步数为 (a·b)/(a·a) = 2，落在 (4,2)。残差 (−1,2) 垂直于 a。步长加倍只要一步，仍到同一点。</details></section>
+      <section id="04.08.01"><h2>最小二乘</h2><p>在 −1、0、1 分钟分别读到 1、2、6 升。把穿过首尾两点的直线平移，能否降低三个残差的平方和？</p>
+        <details><summary>核对</summary>把截距从 3.5 降到 3，斜率保持 2.5。三个残差变成 0.5、−1、0.5，平方和从 2.25 降到 1.5。它们与常数列、时间列的点乘都为零。</details></section>
+      <section id="04.10.01"><h2>特征方向</h2><p>从 (1,0) 与 (1,−1) 分别出发，反复做 (x,y) ↦ (2x+y,x+2y)。两个方向会靠拢吗？</p>
+        <details><summary>核对</summary>前者是 (1,1) 与 (1,−1) 各取一半。前一个分量每步放大三倍，另一个保持不变。第二个起点只有不变的分量，始终停在原位。</details></section>
+      <section id="04.13.01"><h2>圆变椭圆与降秩</h2><p>把单位圆上的点 (x,y) 送到 (2x+2y,x−y)。试画沿两条对角线的单位向量的像。</p>
+        <details><summary>核对</summary>沿 (1,1) 的单位向量变成 (2√2,0)，沿 (1,−1) 的变成 (0,√2)。任意单位向量可用这两个垂直方向分解，像组成椭圆。抹掉第二个分量后只剩水平线段。</details></section>
+    </div>
+  </main>
+</div>
+<footer class="wrap">读数按显示位数舍入。图形只展示有限范围，超出画框时请对照数值与推导。<br>
+  © 2026 D2M contributors　<a href="../../LICENSE">教材与代码许可</a> · <a href="../index.html">返回基础实验</a></footer>
+</body>
+</html>

@@ -23,7 +23,9 @@ jobs:
       - name: 规划与索引回归测试、首批纸笔复算和初学者操作模拟
         run: python3 -m unittest tools.test_verify_plan tools.test_library tools.test_pilot_reading tools.test_parameters -v
       - name: 核对交互实验数值与原课路径
-        run: node labs/check.mjs
+        run: |
+          node labs/check.mjs
+          node labs/geometry/check.mjs
   pilot:
     runs-on: ubuntu-latest
     timeout-minutes: 90

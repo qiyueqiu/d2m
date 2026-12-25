@@ -18,7 +18,7 @@
 
 - **只想读或用纸笔**　前四节从猜测走到证明。后四节有保存的代码输出，能直接阅读。
 - **想动手填表**　[下载课程压缩包](https://github.com/qiyueqiu/d2m/archive/refs/heads/main.zip)，解压后用浏览器打开根目录的 `read.html`。第 3 节可逐格核对，第 4 节可以移动代表点数和的斜线。阅读版无需联网，运行 Python 请打开 Notebook。
-- **想把公式画出来**　解压后打开 `labs/index.html`，在[数学实验室](labs/README.md)调整柱图基线、采样间隔、门与钥匙的对应关系或割线步长。
+- **想把公式画出来**　解压后打开 `labs/index.html`，在[数学实验室](labs/README.md)调整柱图基线、采样间隔、门与钥匙的对应关系或割线步长。打开 `labs/geometry/index.html`，在[矩阵几何](labs/geometry/README.md)里拖动向量，看垂足、拟合直线与椭圆怎样变化。
 - **想给作者一个反馈**　说说第一次停下来的是哪一行，或哪幅图让你改变了预测。欢迎[提交试读体验](https://github.com/qiyueqiu/d2m/issues/new?template=reader.md)。
 
 **离线阅读**　`read.html` 是八节试读版。[离线全书](docs/offline.md)可从当前稿件生成带搜索、公式、解答和阅读进度的网页。全书已进行模型审稿、自动核验与模拟试读，尚未开展真人试读。具体范围见[核验记录](docs/verification.md)。

@@ -175,3 +175,5 @@ footer {border-top:1px solid var(--line);padding:1.5rem 0;color:var(--muted)}
   .matrix button {display:inline!important}
   .plot {max-width:34rem}
 }
+
+.geometry {display:block;padding:.85rem .5rem;text-align:center;color:var(--blue);font-weight:650}
